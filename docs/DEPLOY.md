@@ -103,9 +103,10 @@ For a subpath, set `VITE_BASE` in the project's environment variables.
 3. Push to `main` (or run the workflow manually).
 
 The workflow uses `actions/configure-pages` to discover the correct base path, so both
-`username.github.io` and `username.github.io/repository/` work. GitHub Pages does not honor
-`_headers` or `_redirects`; the app is a single page with anchor navigation, so no SPA rewrite is
-needed. Custom security headers require a proxy/CDN in front of Pages.
+`username.github.io` and `username.github.io/repository/` work. The reference mirror is
+<https://wert-coder.github.io/transmute/>. GitHub Pages does not honor `_headers` or
+`_redirects`; the app is a single page with anchor navigation, so no SPA rewrite is needed.
+Custom security headers require a proxy/CDN in front of Pages.
 
 ## Render
 

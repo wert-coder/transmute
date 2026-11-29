@@ -1,8 +1,9 @@
 # Changelog
 
-All notable changes to Transmute are documented here.
+All notable changes to Transmute are documented here. This project follows
+[Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 1.2.0 — 2026-11-29
 
 ### Added
 

@@ -331,6 +331,12 @@ motion, keyboard support.
   <https://transmute-4hu.pages.dev>. The production smoke test converted a two-page PDF to
   JPG, downloaded the ZIP, then re-ran the format matrix, PNG → JPG, CSV → JSON and
   ffmpeg.wasm WAV → MP3 checks. Unit tests, build, desktop/mobile E2E and media E2E passed.
+- **2026-11-29 (v1.2.0 release)** — Published the source to
+  <https://github.com/wert-coder/transmute> with CI and GitHub Pages workflows. Versioned the
+  app as 1.2.0, rewrote the README as a standard project document (badges, live links,
+  features, format matrix, setup, scripts, deployment, architecture, limitations, releases and
+  contributing), and added the GitHub Pages mirror at
+  <https://wert-coder.github.io/transmute/>. The production smoke test passes on both hosts.
 - **2026-11-27 (deploy)** — Redeployed the iLovePDF-style single-action flow to
   <https://transmute-4hu.pages.dev>. Production smoke test passed the start screen, format
   matrix, image/data conversions and the ffmpeg.wasm WAV → MP3 path. Bumped the service

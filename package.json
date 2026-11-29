@@ -1,10 +1,28 @@
 {
   "name": "transmute",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
-  "description": "A private, browser-only file converter. Images, documents, PDFs, spreadsheets, audio and video stay on your device.",
+  "description": "A private, browser-only file converter with a PDF-to-images-first flow. Files never leave your device.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wert-coder/transmute.git"
+  },
+  "homepage": "https://transmute-4hu.pages.dev",
+  "bugs": {
+    "url": "https://github.com/wert-coder/transmute/issues"
+  },
+  "keywords": [
+    "file-converter",
+    "pdf",
+    "pdf-to-images",
+    "client-side",
+    "privacy",
+    "react",
+    "typescript",
+    "wasm"
+  ],
   "engines": {
     "node": ">=20.11"
   },

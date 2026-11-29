@@ -1,74 +1,61 @@
-# Transmute
+<p align="center">
+  <img src="public/icon.svg" width="76" height="76" alt="Transmute app icon" />
+</p>
 
-A simple, private file converter that runs entirely in your browser. The featured flow is
-**PDF to images**: choose a PDF, pick JPG or PNG, and download every page. Nothing is uploaded.
+<h1 align="center">Transmute</h1>
 
-**Live:** <https://transmute-4hu.pages.dev>
+<p align="center">
+  <strong>Private, browser-only file conversion.</strong><br />
+  Turn PDFs into images, convert documents, data, audio and video — without uploading a file.
+</p>
 
-Transmute converts images, PDFs, Word documents, spreadsheets, data files, ebooks, subtitles,
-audio and video without uploading anything. There is no backend, no account, no queue and no
-analytics. Files stay in the tab until you download or clear them. The interface opens in a
-bright, friendly theme by default; dark mode is there if you want it.
+<p align="center">
+  <a href="https://transmute-4hu.pages.dev"><img src="https://img.shields.io/badge/live-transmute--4hu.pages.dev-2563eb?style=flat-square" alt="Live app" /></a>
+  <a href="https://github.com/wert-coder/transmute/releases"><img src="https://img.shields.io/github/v/release/wert-coder/transmute?style=flat-square" alt="Latest release" /></a>
+  <a href="https://github.com/wert-coder/transmute/actions/workflows/ci.yml"><img src="https://github.com/wert-coder/transmute/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" /></a>
+  <a href="https://github.com/wert-coder/transmute/actions/workflows/deploy.yml"><img src="https://github.com/wert-coder/transmute/actions/workflows/deploy.yml/badge.svg?branch=main" alt="Deploy" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/wert-coder/transmute?style=flat-square" alt="MIT license" /></a>
+</p>
 
-- **PDF to images first** — every page as JPG or PNG, with page ranges and 96/150/300 DPI
-- **300+ conversion pairs across 40 input formats** (312 including AVIF, which is enabled only
-  when the browser can encode it)
-- **100% client-side** — Canvas, WebAssembly and lazy-loaded engines
-- **Free to deploy** — a static `dist/` folder runs on Cloudflare Pages, GitHub Pages,
-  Netlify, Vercel, Render or any static file server
-- **No tracking, no CDN, no third-party requests** at conversion time
-- **One clear flow** — select files, choose a format, convert, download
-- **Light-first design** — a bright, calm interface by default, with an optional dark theme
-- **Keyboard-friendly** and responsive down to small phones
-- **Batch conversion** — per-file formats, one format for all, progress, cancel, ZIP download
+![Transmute start screen](docs/assets/pdf-to-images.png)
 
-![Transmute PDF to images](docs/assets/pdf-to-images.png)
+## Overview
 
-## PDF to images
+Transmute is a static React + TypeScript application that converts files entirely in the
+browser. There is no backend, no upload, no account and no analytics. Files are read with the
+File API, processed with Canvas, WebAssembly and lazy-loaded engines, then returned as
+downloadable Blobs.
 
-The first screen is built around the most common job: turning a PDF into images.
+The start screen is built around the most common job: **PDF to images**. Choose a PDF, pick
+JPG or PNG, and download a single image or a ZIP of every page. The same app also handles
+images, documents, spreadsheets, ebooks, subtitles, audio and video.
 
-1. Choose a PDF.
-2. Pick **JPG** or **PNG**.
-3. Convert and download. Multi-page PDFs arrive as a ZIP of page images.
+## Live & source
 
-Under **More options**, you can render only a page range and choose 96, 150 or 300 DPI.
-Everything runs in the tab; the PDF is never uploaded.
+| Resource | Link |
+| --- | --- |
+| Production app (Cloudflare Pages) | <https://transmute-4hu.pages.dev> |
+| GitHub Pages mirror | <https://wert-coder.github.io/transmute/> |
+| Repository | <https://github.com/wert-coder/transmute> |
+| Releases | <https://github.com/wert-coder/transmute/releases> |
+| Changelog | [`CHANGELOG.md`](CHANGELOG.md) |
 
-## Quick start
+## Features
 
-Requirements: Node.js 20.11 or newer.
+- **PDF to images first.** Every page becomes a JPG or PNG, with optional page ranges,
+  96/150/300 DPI output, password-protected PDFs and automatic ZIP packaging.
+- **312 conversion edges across 40 input formats.** Images, PDFs, Word documents,
+  spreadsheets, data files, ebooks, subtitles, audio and video.
+- **100% client-side.** Canvas, WebAssembly, Web Workers and in-memory Blobs. No file bytes
+  are uploaded, and no third-party requests are made during conversion.
+- **Batch workbench.** Drag and drop, per-file targets, one format for all, progress,
+  cancellation, retries and ZIP download.
+- **PDF toolkit.** Merge up to 20 PDFs, split page ranges and rotate pages locally.
+- **Private by construction.** No accounts, queues, telemetry, remote fonts or CDN scripts.
+- **Installable PWA.** Offline app shell, light-first design with an optional dark theme,
+  keyboard support and layouts down to small phones.
 
-```bash
-npm install
-npm run dev          # http://localhost:5173
-```
-
-The first `dev`/`build` runs `scripts/prepare-ffmpeg.mjs`, which copies the self-hosted
-ffmpeg.wasm core and PDF.js assets from `node_modules` into `public/`. These generated assets
-are ignored by git because the ffmpeg core is about 10 MB compressed (31 MB in memory).
-
-Production build and local preview:
-
-```bash
-npm run build        # typecheck + Vite production build → dist/
-npm start            # tiny static server on http://127.0.0.1:4173
-# or: npm run preview
-```
-
-Quality gates:
-
-```bash
-npm run typecheck
-npm test             # Vitest unit tests
-npm run test:e2e     # Playwright against Brave/Chrome, requires a prior build
-npm run test:media   # optional first-use ffmpeg.wasm audio conversion (slow)
-npm run test:live    # smoke-test the deployed site (E2E_BASE_URL to override)
-npm run verify       # typecheck + tests + build + asset checks
-npm run docs:matrix  # regenerate docs/MATRIX.md from the converter registry
-```
-
-## What converts
+## Supported conversions
 
 | Family | Inputs | Outputs |
 | --- | --- | --- |
@@ -80,106 +67,128 @@ npm run docs:matrix  # regenerate docs/MATRIX.md from the converter registry
 | Audio | MP3, WAV, OGG, FLAC, M4A, AAC, Opus, AIFF | MP3, WAV, OGG, FLAC, M4A, AAC, Opus, AIFF |
 | Video | MP4, WebM, MOV, MKV, AVI, M4V, GIF | MP4, WebM, MOV, MKV, AVI, M4V, GIF, audio |
 
-\* AVIF output is feature-detected; the target is hidden when the browser cannot encode it.
-The complete, generated edge list is in [`docs/MATRIX.md`](docs/MATRIX.md).
-
-### Deliberate limits
-
-- **No OCR.** Scanned PDFs and text inside images are not recognized. PDF → text only extracts
-  selectable text.
-- **HTML → PDF is rasterized.** Pages look right but text is not selectable. DOCX/EPUB → PDF
-  follows the same path.
-- **DOCX output is text-focused.** Headings, paragraphs, lists, tables and basic emphasis are
-  rebuilt; images and complex layout are omitted.
-- **Animated GIFs are flattened** to their first frame for image conversion. Use video → GIF for
-  motion.
-- **HEIC decoding is best-effort** via `heic2any`; unusual HEIF variants may fail.
-- **No encrypted/DRM media or ebooks.** Password-protected PDFs can be opened for reading, but
-  merging encrypted PDFs is not supported.
-- **Legacy binary Office files** (`.doc`, `.xls`, `.ppt`) are not reliably decodable in a browser.
-
-## How it works
-
-```
-File → extension/MIME detection → converter registry → lazy engine → Blob result → download
-```
-
-The registry in `client/src/convert/registry.ts` declares every converter's input/output
-formats, options and engine. The UI, format matrix and documentation are generated from that
-single source of truth, so the app cannot advertise an edge that has no converter.
-
-- **Runner:** one job at a time (concurrency 1), progress events, cancellation, unique output
-  names.
-- **Heavy engines:** ffmpeg.wasm, PDF.js, SheetJS, mammoth, jsPDF/html2canvas and HEIC are
-  dynamically imported only when a matching job starts.
-- **PDF:** PDF.js extracts text and renders pages; `pdf-lib` writes images → PDF, merges, splits
-  and rotates.
-- **Office:** mammoth reads DOCX; a small OOXML writer creates clean DOCX; EPUB is built directly
-  from XHTML + ZIP.
-- **Data:** PapaParse, js-yaml, fast-xml-parser and SheetJS, with UTF-8/16 BOM handling and
-  Windows-1252 fallback.
-- **Privacy:** all processing uses the File API, Canvas, Web Workers/WASM and Blob URLs. The
-  service worker caches same-origin app assets only; file contents are never cached.
-
-More detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and
-[`docs/DECISIONS.md`](docs/DECISIONS.md).
-
-## Deployment
-
-The build is static. `npm run build` produces `dist/` with everything needed, including the
-lazily fetched ffmpeg core and PDF.js assets.
-
-**Recommended: Cloudflare Pages.** Connect the repository, set the build command to
-`npm run build`, and the output directory to `dist`. No environment variables are required.
-For a project hosted under a subpath, set `VITE_BASE` (for example `/transmute/`) at build time.
-`wrangler.toml` is included for direct uploads:
-
-```bash
-npx wrangler login
-npm run deploy:cf      # build + deploy to the `transmute` Pages project
-```
-
-Other options and exact steps are in [`docs/DEPLOY.md`](docs/DEPLOY.md):
-
-- **Netlify** — `netlify.toml` is included.
-- **Vercel** — `vercel.json` is included.
-- **GitHub Pages** — `.github/workflows/deploy.yml` builds with the correct base path and
-  deploys `dist/`.
-- **Render** — `render.yaml` is included.
-- **Any static host** — serve `dist/` over HTTP(S). PDF.js WASM should be served as
-  `application/wasm`; the ffmpeg core ships gzipped (~10 MB) and is inflated locally.
-
-## Project layout
-
-```
-transmute/
-├── client/src/
-│   ├── main.tsx, ui/            React shell, converter UI, styles
-│   └── convert/
-│       ├── registry.ts          converters + capability-aware matrix
-│       ├── runner.ts            queue, progress, cancellation
-│       ├── converters/          image, pdf, office, data, subtitle, media
-│       └── lib/                 canvas, pdf, docx, epub, html, ffmpeg, files
-├── scripts/                     asset prep, static server, e2e, verify, matrix docs
-├── public/                      icons, manifest, service worker, generated engines
-├── docs/                        architecture, deployment, decisions, privacy, matrix
-├── netlify.toml, vercel.json, render.yaml
-└── .github/workflows/           CI + GitHub Pages deploy
-```
-
-## Browser support
-
-A modern Chromium browser (Chrome, Edge, Brave) gets the full feature set, including AVIF
-encoding and the best HEIC support. Firefox and Safari can use most conversions; AVIF output
-depends on the browser's Canvas encoder, and ffmpeg.wasm performance varies. WebAssembly and
-JavaScript are required.
+\* AVIF output is feature-detected and hidden when the browser cannot encode it. The complete,
+generated edge list is in [`docs/MATRIX.md`](docs/MATRIX.md).
 
 ## Privacy
 
-No file bytes are uploaded. No analytics, fonts, images or scripts are loaded from third
-parties. The only network requests are same-origin requests for the app shell and lazy engine
-assets. See [`docs/PRIVACY.md`](docs/PRIVACY.md).
+Files are processed in the tab and never sent to a server. The only network requests are
+same-origin requests for the app shell and lazily loaded engine assets. The service worker
+caches static assets only; file contents are never cached. See
+[`docs/PRIVACY.md`](docs/PRIVACY.md) for the full data-flow description.
+
+## Quick start
+
+**Requirements:** Node.js 20.11 or newer and npm. A modern Chromium browser (Chrome, Edge or
+Brave) provides the full engine set; Firefox and Safari support most conversions.
+
+```bash
+git clone https://github.com/wert-coder/transmute.git
+cd transmute
+npm ci
+npm run dev
+```
+
+Open <http://localhost:5173>. The first `dev` or `build` run copies the self-hosted PDF.js and
+ffmpeg.wasm assets from `node_modules` into `public/`. These generated files are git-ignored.
+
+Build and preview the static output:
+
+```bash
+npm run build        # typecheck + Vite production build → dist/
+npm start            # static server on http://127.0.0.1:4173
+```
+
+## Development
+
+| Command | Description |
+| --- | --- |
+| `npm run typecheck` | TypeScript check |
+| `npm test` | Vitest unit tests |
+| `npm run test:e2e` | Playwright E2E against a production build |
+| `npm run test:media` | First-use ffmpeg.wasm audio conversion |
+| `npm run test:live` | Smoke-test a deployed site (`E2E_BASE_URL` to override) |
+| `npm run verify` | Typecheck, tests, build and asset-limit checks |
+| `npm run docs:matrix` | Regenerate `docs/MATRIX.md` from the registry |
+| `npm run deploy:cf` | Build and deploy to Cloudflare Pages |
+
+## Deployment
+
+The production build is a static `dist/` directory. Cloudflare Pages is the reference
+deployment; GitHub Pages, Netlify, Vercel and Render configs are included.
+
+**Cloudflare Pages** — build command `npm run build`, output directory `dist`. No environment
+variables are required for a root deployment. For a direct upload:
+
+```bash
+npx wrangler login
+npm run deploy:cf
+```
+
+**GitHub Pages** — `.github/workflows/deploy.yml` builds with the correct base path and deploys
+every push to `main`. The published mirror is
+<https://wert-coder.github.io/transmute/>.
+
+For subpath hosting, set `VITE_BASE=/repository-name/` at build time. Full instructions,
+headers and host-specific notes are in [`docs/DEPLOY.md`](docs/DEPLOY.md).
+
+## Architecture
+
+```text
+File → format detection → converter registry → lazy engine → Blob → download
+```
+
+- [`client/src/convert/registry.ts`](client/src/convert/registry.ts) is the single source of
+  truth for formats, options and conversion edges. The UI and format matrix are generated from
+  it, so the app cannot advertise an edge without a converter.
+- [`client/src/convert/runner.ts`](client/src/convert/runner.ts) runs one job at a time with
+  progress events, cancellation and unique output names, keeping memory predictable.
+- Heavy engines — ffmpeg.wasm, PDF.js, SheetJS, mammoth, jsPDF/html2canvas and HEIC — are
+  dynamically imported only when a matching job starts. The initial load contains none of them.
+- PDF.js handles reading and page rendering; `pdf-lib` writes PDFs and powers merge, split and
+  rotate. Canvas and native encoders handle image conversion.
+
+Stack: React 19, TypeScript, Vite, PDF.js, pdf-lib, ffmpeg.wasm, fflate and small purpose-built
+DOCX/EPUB writers. More detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and
+[`docs/DECISIONS.md`](docs/DECISIONS.md).
+
+## Limitations
+
+- **No OCR.** Scanned PDFs and text inside images are not recognized.
+- **HTML → PDF is rasterized.** Pages look right, but text is not selectable. DOCX and EPUB →
+  PDF follow the same path.
+- **DOCX output is text-focused.** Headings, lists, tables and basic emphasis are rebuilt;
+  images and complex layout are omitted.
+- **Animated GIFs are flattened** to the first frame for image conversion. Use video → GIF for
+  motion.
+- **HEIC decoding is best-effort** via `heic2any`; unusual HEIF variants may fail.
+- **No DRM-protected media or ebooks**, and legacy binary Office formats (`.doc`, `.xls`,
+  `.ppt`) are not reliably decodable in a browser.
+
+## Releases
+
+Current release: **v1.2.0** (29 November 2026)
+
+| Version | Date | Highlights |
+| --- | --- | --- |
+| **v1.2.0** | 2026-11-29 | PDF-to-images-first flow, light-first redesign, GitHub Pages mirror |
+| v1.0.0 | 2026-11-26 | First complete client-side release: 312 edges, PDF toolkit and PWA shell |
+
+See [GitHub Releases](https://github.com/wert-coder/transmute/releases) for release notes and
+[`CHANGELOG.md`](CHANGELOG.md) for the full history. Versions follow
+[Semantic Versioning](https://semver.org/).
+
+## Contributing
+
+Issues and pull requests are welcome. Before opening a PR:
+
+1. Run `npm run verify`.
+2. Add or update tests when converter behaviour changes.
+3. If you add a conversion edge, register it in `client/src/convert/registry.ts` and run
+   `npm run docs:matrix`.
+
+For larger changes, open an issue first so the approach can be discussed.
 
 ## License
 
-MIT — see [`LICENSE`](LICENSE).
+MIT — see [`LICENSE`](LICENSE). Copyright (c) 2026 Transmute contributors.
