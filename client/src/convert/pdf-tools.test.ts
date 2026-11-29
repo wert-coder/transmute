@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest';
+import { PDFDocument } from 'pdf-lib';
+import { mergePdfs, rotatePdf, splitPdf } from './lib/pdf';
+import { bytesToBlob } from './lib/files';
+
+async function makePdf(label: string, pages = 2): Promise<Blob> {
+  const doc = await PDFDocument.create();
+  for (let index = 0; index < pages; index += 1) {
+    const page = doc.addPage([240, 240]);
+    page.drawText(`${label} ${index + 1}`, { x: 24, y: 200, size: 14 });
+  }
+  return bytesToBlob(await doc.save(), 'application/pdf');
+}
+
+async function pageCount(blob: Blob): Promise<number> {
+  const doc = await PDFDocument.load(new Uint8Array(await blob.arrayBuffer()));
+  return doc.getPageCount();
+}
+
+describe('PDF toolkit', () => {
+  it('merges PDFs in order', async () => {
+    const merged = await mergePdfs([await makePdf('A'), await makePdf('B', 1)]);
+    expect(await pageCount(bytesToBlob(merged, 'application/pdf'))).toBe(3);
+  });
+
+  it('splits page ranges into separate documents', async () => {
+    const source = await makePdf('Source', 4);
+    const outputs = await splitPdf(source, '1-2,4');
+    expect(outputs.map((output) => output.name)).toEqual(['pages-1-2.pdf', 'pages-4.pdf']);
+    expect(await pageCount(bytesToBlob(outputs[0].bytes, 'application/pdf'))).toBe(2);
+    expect(await pageCount(bytesToBlob(outputs[1].bytes, 'application/pdf'))).toBe(1);
+  });
+
+  it('rotates selected pages', async () => {
+    const source = await makePdf('Source', 3);
+    const rotated = await rotatePdf(source, 90, '2');
+    const doc = await PDFDocument.load(rotated);
+    expect(doc.getPage(0).getRotation().angle).toBe(0);
+    expect(doc.getPage(1).getRotation().angle).toBe(90);
+    expect(doc.getPage(2).getRotation().angle).toBe(0);
+  });
+
+  it('rejects empty or invalid ranges', async () => {
+    const source = await makePdf('Source', 2);
+    await expect(splitPdf(source, '')).rejects.toThrow(/at least one page range/);
+    await expect(rotatePdf(source, 90, 'nope')).rejects.toThrow(/not a valid page selection/);
+  });
+});

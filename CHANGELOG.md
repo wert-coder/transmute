@@ -1,0 +1,74 @@
+# Changelog
+
+All notable changes to Transmute are documented here.
+
+## Unreleased
+
+### Added
+
+- Featured **PDF to images** flow on the Convert start screen: choose a PDF, pick JPG or PNG,
+  optionally set a page range and 96/150/300 DPI, then download a single image or a ZIP of
+  every page. Multi-page rendering reuses the local PDF.js engine and never uploads the file.
+- Added a PDF-to-images shortcut on the PDF tools page and browser coverage for the new flow.
+
+### Changed
+
+- Switched to a light-first look: a soft blue-white background, white cards, deep navy text,
+  friendly blue actions and gentle shadows. Light is now the default regardless of the
+  operating system theme, while dark mode remains available. Updated the app icons, manifest
+  colours and service worker cache.
+- Reworked the converter into one clear flow: select files, choose a format, convert,
+  download. The main action stays visible in a bottom bar and becomes the download action
+  when files are ready.
+- Added a PDF tools grid to the start screen and moved advanced settings behind a collapsed
+  **More options** row.
+- Simplified file rows and result cards: less metadata, clearer status, and a prominent
+  download action.
+- Simplified the interface into three tabs: **Convert**, **PDF tools** and **Help**. The
+  converter is now the first screen instead of a marketing landing page.
+- Removed the hero, specimen card, statistics, feature grid, process sections and oversized
+  editorial typography. Formats and FAQ now live under Help.
+- Replaced the serif/monospace design language with a neutral system-sans utility layout and a
+  smaller, plainer header.
+- Updated the wordmark, favicon and maskable icon to a two-arrow conversion mark.
+- Redeployed to Cloudflare Pages; the production smoke test covers the new tabs plus PDF to
+  images, image, data and ffmpeg.wasm media conversions.
+
+## 1.0.0 — 2026-11-26
+
+First complete client-side release.
+
+### Added
+
+- Static React + TypeScript + Vite app with a warm paper/ink design system, light/dark themes,
+  responsive layout and accessible controls.
+- Workbench with drag & drop, paste-to-add, per-file targets, bulk target, option panel, live
+  progress, cancellation, retries, result thumbnails and ZIP download.
+- Converter registry with **300+ conversion pairs across 40 input formats** (312 including
+  AVIF, which is feature-gated at runtime).
+- Images: PNG, JPEG, WebP, AVIF, GIF, TIFF, BMP, SVG, ICO and HEIC decoding; PNG/JPEG/WebP/GIF/
+  BMP/TIFF/ICO output; AVIF output with runtime feature detection; resize, quality and
+  transparency flattening; images → PDF.
+- Documents: PDF → TXT/HTML/Markdown/DOCX/PNG/JPEG; DOCX → HTML/Markdown/TXT/PDF/EPUB; HTML,
+  Markdown, TXT and RTF conversions; DOCX and EPUB writers; HTML → PDF.
+- Data: CSV, TSV, JSON, YAML, XML and XLSX conversion, nested-object flattening, delimiter
+  detection, pretty printing, multi-sheet ZIP export and encoding fallbacks.
+- Subtitles: SRT ↔ WebVTT ↔ ASS.
+- Media: audio and video conversion plus video → audio via lazily loaded ffmpeg.wasm. The
+  self-hosted core ships gzipped (~10 MB) and is inflated in the browser, keeping every deployed
+  file under Cloudflare Pages' 25 MiB limit.
+- PDF toolkit UI for merge, split and rotate, using the same local `pdf-lib` engine as the
+  workbench.
+- Service worker, web app manifest, icons, security headers, offline shell caching.
+- Unit tests (Vitest + happy-dom), Playwright E2E against a production build, and `npm run verify`.
+- Deployment configs for Cloudflare Pages, Netlify, Vercel, Render and GitHub Pages.
+- Documentation: README, architecture, deployment, decisions, privacy and generated conversion
+  matrix.
+
+### Known limitations
+
+- No OCR for scanned PDFs.
+- HTML → PDF is rasterized; text is not selectable.
+- DOCX output omits images and complex layout.
+- Animated GIFs are flattened to one frame for image conversion.
+- Legacy binary Office formats and DRM-protected files are not supported.

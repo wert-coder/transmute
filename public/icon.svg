@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Transmute">
+  <rect width="512" height="512" rx="116" fill="#2563eb"/>
+  <g fill="none" stroke="#ffffff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M128 200h256m-58-58 58 58-58 58"/>
+    <path d="M384 312H128m58-58-58 58 58 58"/>
+  </g>
+</svg>

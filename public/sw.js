@@ -1,0 +1,77 @@
+/* Transmute service worker — runtime caching, no file data ever cached. */
+const VERSION = 'transmute-v3';
+const SHELL = [
+  './',
+  './index.html',
+  './theme-init.js',
+  './manifest.webmanifest',
+  './icon.svg',
+  './icon-maskable.svg',
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(VERSION);
+      await Promise.allSettled(SHELL.map((path) => cache.add(new Request(path, { cache: 'reload' }))));
+      await self.skipWaiting();
+    })(),
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(
+        keys.filter((key) => key.startsWith('transmute-') && key !== VERSION).map((key) => caches.delete(key)),
+      );
+      await self.clients.claim();
+    })(),
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+  if (request.headers.has('range')) return;
+
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      (async () => {
+        try {
+          const response = await fetch(request);
+          const cache = await caches.open(VERSION);
+          cache.put(new URL('./index.html', self.registration.scope), response.clone()).catch(() => {});
+          return response;
+        } catch {
+          const cache = await caches.open(VERSION);
+          const cached =
+            (await cache.match(new URL('./index.html', self.registration.scope))) ||
+            (await cache.match(new URL('./', self.registration.scope)));
+          return cached || Response.error();
+        }
+      })(),
+    );
+    return;
+  }
+
+  event.respondWith(
+    (async () => {
+      const cache = await caches.open(VERSION);
+      const cached = await cache.match(request);
+      if (cached) return cached;
+      try {
+        const response = await fetch(request);
+        if (response.ok && response.status === 200 && response.type === 'basic') {
+          cache.put(request, response.clone()).catch(() => {});
+        }
+        return response;
+      } catch {
+        return cached || Response.error();
+      }
+    })(),
+  );
+});

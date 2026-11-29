@@ -1,0 +1,38 @@
+export class ConversionError extends Error {
+  hint?: string;
+
+  constructor(message: string, hint?: string) {
+    super(message);
+    this.name = 'ConversionError';
+    this.hint = hint;
+  }
+}
+
+export function friendlyError(error: unknown): string {
+  if (error instanceof ConversionError) {
+    return error.hint ? `${error.message} ${error.hint}` : error.message;
+  }
+  if (error instanceof DOMException && error.name === 'AbortError') {
+    return 'Cancelled.';
+  }
+  if (error instanceof Error) {
+    const message = error.message || 'Conversion failed.';
+    if (/password/i.test(message)) {
+      return 'This PDF needs a password. Add it under More options and try again.';
+    }
+    if (/out of memory|allocation failed/i.test(message)) {
+      return 'The browser ran out of memory. Try a smaller file or fewer pages.';
+    }
+    if (/wasm|webassembly/i.test(message)) {
+      return 'The conversion engine could not start in this browser. Try Chrome, Edge or Brave.';
+    }
+    return message;
+  }
+  return 'Something went wrong while converting this file.';
+}
+
+export function assertNotAborted(signal: AbortSignal): void {
+  if (signal.aborted) {
+    throw new DOMException('Conversion cancelled', 'AbortError');
+  }
+}

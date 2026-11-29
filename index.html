@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="Convert images, documents, PDFs, spreadsheets, audio and video in your browser. Files stay on your device."
+    />
+    <meta name="theme-color" content="#f4f8fd" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+    <meta property="og:title" content="Transmute — convert files in your browser" />
+    <meta
+      property="og:description"
+      content="A simple, private file converter. No uploads, no accounts."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="apple-touch-icon" href="./icon.svg" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <title>Transmute — convert files in your browser</title>
+    <script src="./theme-init.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <div style="max-width: 42rem; margin: 4rem auto; padding: 0 1.5rem; font-family: system-ui, sans-serif">
+        <h1>Transmute needs JavaScript</h1>
+        <p>
+          Every conversion happens inside this browser tab, so the app needs JavaScript and a
+          modern browser to run. Nothing is uploaded to a server.
+        </p>
+      </div>
+    </noscript>
+    <script type="module" src="/client/src/main.tsx"></script>
+  </body>
+</html>
