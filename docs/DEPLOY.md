@@ -57,12 +57,18 @@ directly:
 npx wrangler login
 npm run deploy:cf
 # equivalent to: npm run build && wrangler pages deploy dist \
-#   --project-name transmute --branch main --commit-dirty=true
+#   --project-name transmute-app --branch main --commit-dirty=true
 ```
 
-The first direct upload needs a Pages project; create one with
-`npx wrangler pages project create transmute --production-branch main`. Change `name` in
-`wrangler.toml` and the script flags if you want a different project name.
+The reference project is `transmute-app`; create it in a fresh account with:
+
+```bash
+npx wrangler pages project create transmute-app --production-branch main --force
+```
+
+`--force` is only needed for the initial project creation on Wrangler versions that delegate
+Pages commands to Workers; later deploys do not need it. Change `name` in `wrangler.toml` and
+the script flags if you want a different project name.
 
 After deploying, smoke-test the live site:
 
@@ -71,7 +77,7 @@ npm run test:live
 E2E_BASE_URL=https://your-project.pages.dev/ npm run test:live
 ```
 
-The reference deployment is <https://transmute-4hu.pages.dev>.
+The reference deployment is <https://transmute-app.pages.dev>.
 
 ## Netlify
 

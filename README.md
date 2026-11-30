@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://transmute-4hu.pages.dev"><img src="https://img.shields.io/badge/live-transmute--4hu.pages.dev-2563eb?style=flat-square" alt="Live app" /></a>
+  <a href="https://transmute-app.pages.dev"><img src="https://img.shields.io/badge/live-transmute--app.pages.dev-2563eb?style=flat-square" alt="Live app" /></a>
   <a href="https://github.com/wert-coder/transmute/releases"><img src="https://img.shields.io/github/v/release/wert-coder/transmute?style=flat-square" alt="Latest release" /></a>
   <a href="https://github.com/wert-coder/transmute/actions/workflows/ci.yml"><img src="https://github.com/wert-coder/transmute/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" /></a>
   <a href="https://github.com/wert-coder/transmute/actions/workflows/deploy.yml"><img src="https://github.com/wert-coder/transmute/actions/workflows/deploy.yml/badge.svg?branch=main" alt="Deploy" /></a>
@@ -34,7 +34,7 @@ images, documents, spreadsheets, ebooks, subtitles, audio and video.
 
 | Resource | Link |
 | --- | --- |
-| Production app (Cloudflare Pages) | <https://transmute-4hu.pages.dev> |
+| Production app (Cloudflare Pages) | <https://transmute-app.pages.dev> |
 | GitHub Pages mirror | <https://wert-coder.github.io/transmute/> |
 | Repository | <https://github.com/wert-coder/transmute> |
 | Releases | <https://github.com/wert-coder/transmute/releases> |

@@ -9,7 +9,7 @@
     "type": "git",
     "url": "git+https://github.com/wert-coder/transmute.git"
   },
-  "homepage": "https://transmute-4hu.pages.dev",
+  "homepage": "https://transmute-app.pages.dev",
   "bugs": {
     "url": "https://github.com/wert-coder/transmute/issues"
   },
@@ -41,7 +41,7 @@
     "test:live": "node scripts/e2e-live.mjs",
     "qa:shots": "node scripts/screenshots.mjs",
     "verify": "node scripts/verify.mjs",
-    "deploy:cf": "npm run build && wrangler pages deploy dist --project-name transmute --branch main --commit-dirty=true",
+    "deploy:cf": "npm run build && wrangler pages deploy dist --project-name transmute-app --branch main --commit-dirty=true",
     "docs:matrix": "WRITE_MATRIX=1 vitest run scripts/generate-matrix.test.ts",
     "clean": "node scripts/clean.mjs"
   },

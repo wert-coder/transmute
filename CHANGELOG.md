@@ -34,6 +34,9 @@ All notable changes to Transmute are documented here. This project follows
 - Updated the wordmark, favicon and maskable icon to a two-arrow conversion mark.
 - Redeployed to Cloudflare Pages; the production smoke test covers the new tabs plus PDF to
   images, image, data and ffmpeg.wasm media conversions.
+- Moved the reference deployment to a new Cloudflare account at
+  <https://transmute-app.pages.dev> and updated the repository homepage, README, deployment
+  docs and release links.
 
 ## 1.0.0 — 2026-11-26
 

@@ -337,6 +337,11 @@ motion, keyboard support.
   features, format matrix, setup, scripts, deployment, architecture, limitations, releases and
   contributing), and added the GitHub Pages mirror at
   <https://wert-coder.github.io/transmute/>. The production smoke test passes on both hosts.
+- **2026-11-30 (Cloudflare migration)** — Moved the reference Pages project to the new
+  Cloudflare account as `transmute-app`, giving the clean production URL
+  <https://transmute-app.pages.dev>. Updated `wrangler.toml`, the deploy script, package
+  homepage, README, deployment docs, changelog, GitHub repository homepage and release notes.
+  The legacy `transmute-4hu.pages.dev` deployment remains under the old account.
 - **2026-11-27 (deploy)** — Redeployed the iLovePDF-style single-action flow to
   <https://transmute-4hu.pages.dev>. Production smoke test passed the start screen, format
   matrix, image/data conversions and the ffmpeg.wasm WAV → MP3 path. Bumped the service
