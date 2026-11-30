@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 
 const root = dirname(fileURLToPath(new URL('.', import.meta.url)));
-const base = process.env.E2E_BASE_URL || 'https://transmute-4hu.pages.dev/';
+const base = process.env.E2E_BASE_URL || 'https://transmute-app.pages.dev/';
 const browserCandidates = [
   process.env.BROWSER_PATH,
   '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser',
