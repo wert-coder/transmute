@@ -26,7 +26,7 @@ export interface PdfOpenOptions {
 async function openPdf(file: Blob, options: PdfOpenOptions = {}) {
   const pdfjs = await getPdfjs();
   const data = new Uint8Array(await file.arrayBuffer());
-  return pdfjs.getDocument({
+  const task = pdfjs.getDocument({
     data,
     password: options.password || undefined,
     cMapUrl: `${assetBase()}cmaps/`,
@@ -35,7 +35,9 @@ async function openPdf(file: Blob, options: PdfOpenOptions = {}) {
     wasmUrl: `${assetBase()}wasm/`,
     iccUrl: `${assetBase()}iccs/`,
     useSystemFonts: true,
-  }).promise;
+  });
+  const doc = await task.promise;
+  return { doc, destroy: () => task.destroy() };
 }
 
 export function parsePages(spec: string, total: number): number[] {
@@ -54,9 +56,11 @@ export function parsePages(spec: string, total: number): number[] {
     let start = single ? Number(single[1]) : range?.[1] ? Number(range[1]) : 1;
     let end = single ? start : range?.[2] ? Number(range[2]) : total;
     if (start > end) [start, end] = [end, start];
-    for (let page = start; page <= end; page += 1) {
-      if (page >= 1 && page <= total) pages.add(page);
-    }
+    // Clamp before iterating so an out-of-range request such as 1-999999999
+    // cannot lock up the tab.
+    const first = Math.max(1, start);
+    const last = Math.min(total, end);
+    for (let page = first; page <= last; page += 1) pages.add(page);
   }
   if (!pages.size) throw new Error(`No pages matched "${trimmed}". This PDF has ${total} pages.`);
   return [...pages].sort((a, b) => a - b);
@@ -81,7 +85,7 @@ export async function extractPdfText(
   file: Blob,
   options: PdfOpenOptions & { pages?: string; onProgress?: (value: number) => void; signal?: AbortSignal } = {},
 ): Promise<PdfTextResult> {
-  const doc = await openPdf(file, options);
+  const { doc, destroy } = await openPdf(file, options);
   const pageCount = doc.numPages;
   const indices = parsePages(options.pages || '', pageCount);
   const chunks: string[] = [];
@@ -137,7 +141,7 @@ export async function extractPdfText(
     options.onProgress?.((i + 1) / indices.length);
   }
 
-  await doc.destroy();
+  await destroy();
   const notes: string[] = [];
   if (emptyPages === indices.length) {
     notes.push('No selectable text was found. This PDF is probably a scan; OCR is not included.');
@@ -169,7 +173,7 @@ export async function renderPdfPages(
     signal?: AbortSignal;
   },
 ): Promise<RenderedPage[]> {
-  const doc = await openPdf(file, options);
+  const { doc, destroy } = await openPdf(file, options);
   const indices = parsePages(options.pages || '', doc.numPages);
   const results: RenderedPage[] = [];
   const mime = options.format === 'jpg' ? 'image/jpeg' : 'image/png';
@@ -211,7 +215,7 @@ export async function renderPdfPages(
     options.onProgress?.((i + 1) / indices.length);
   }
 
-  await doc.destroy();
+  await destroy();
   return results;
 }
 

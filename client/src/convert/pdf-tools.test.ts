@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PDFDocument } from 'pdf-lib';
-import { mergePdfs, rotatePdf, splitPdf } from './lib/pdf';
+import { mergePdfs, parsePages, rotatePdf, splitPdf } from './lib/pdf';
 import { bytesToBlob } from './lib/files';
 
 async function makePdf(label: string, pages = 2): Promise<Blob> {
@@ -44,5 +44,13 @@ describe('PDF toolkit', () => {
     const source = await makePdf('Source', 2);
     await expect(splitPdf(source, '')).rejects.toThrow(/at least one page range/);
     await expect(rotatePdf(source, 90, 'nope')).rejects.toThrow(/not a valid page selection/);
+  });
+
+  it('clamps page ranges before iterating', () => {
+    expect(parsePages('1-999999999', 4)).toEqual([1, 2, 3, 4]);
+    expect(parsePages('0-2', 4)).toEqual([1, 2]);
+    expect(parsePages('3-1', 4)).toEqual([1, 2, 3]);
+    expect(parsePages('2-', 4)).toEqual([2, 3, 4]);
+    expect(() => parsePages('9-12', 4)).toThrow(/No pages matched/);
   });
 });

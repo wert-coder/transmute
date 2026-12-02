@@ -3,6 +3,23 @@
 All notable changes to Transmute are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## 1.2.1 — 2026-12-02
+
+### Fixed
+
+- Clamped PDF page ranges before iterating, so a selection such as `1-999999999` no longer
+  freezes the tab. Added regression tests for oversized, reversed and out-of-range ranges.
+- Upgraded PDF.js to 6.2.108, which fixes GHSA-hq66-cqwq-w95j (arbitrary JavaScript execution
+  when opening a malicious PDF). Document cleanup now uses the loading task, as required by
+  the new API.
+- Replaced the npm `xlsx` 0.18.5 build with SheetJS 0.20.3 from the official distribution,
+  resolving the prototype-pollution and ReDoS advisories. `npm audit --omit=dev` now reports
+  zero vulnerabilities.
+
+### Changed
+
+- Redeployed the production build to <https://transmute-app.pages.dev>.
+
 ## 1.2.0 — 2026-11-29
 
 ### Added
