@@ -167,11 +167,12 @@ DOCX/EPUB writers. More detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) a
 
 ## Releases
 
-Current release: **v1.2.0** (29 November 2026)
+Current release: **v1.2.1** (2 December 2026)
 
 | Version | Date | Highlights |
 | --- | --- | --- |
-| **v1.2.0** | 2026-11-29 | PDF-to-images-first flow, light-first redesign, GitHub Pages mirror |
+| **v1.2.1** | 2026-12-02 | PDF range hardening, PDF.js 6.2.108 and SheetJS 0.20.3 security updates |
+| v1.2.0 | 2026-11-29 | PDF-to-images-first flow, light-first redesign, GitHub Pages mirror |
 | v1.0.0 | 2026-11-26 | First complete client-side release: 312 edges, PDF toolkit and PWA shell |
 
 See [GitHub Releases](https://github.com/wert-coder/transmute/releases) for release notes and
