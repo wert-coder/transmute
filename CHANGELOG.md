@@ -3,6 +3,15 @@
 All notable changes to Transmute are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## 1.2.2 — 2026-12-03
+
+### Fixed
+
+- Escaped worksheet names in multi-sheet HTML and Markdown exports. A crafted XLSX sheet
+  name could inject markup into the downloaded HTML file; names are now encoded.
+- Applied the 80-megapixel guard to HEIC and TIFF inputs, which previously bypassed it.
+  TIFF dimensions are read from the IFD tags before pixel decoding to avoid large allocations.
+
 ## 1.2.1 — 2026-12-02
 
 ### Fixed

@@ -1,6 +1,6 @@
 import type { ConvertContext } from '../types';
 import { boolOption, stringOption } from '../options';
-import { replaceExtension, readTextSmart, zipBlob } from '../lib/files';
+import { escapeHtml, replaceExtension, readTextSmart, zipBlob } from '../lib/files';
 import { wrapHtmlDocument } from '../lib/html';
 import {
   TAB,
@@ -162,11 +162,11 @@ export const dataConverter = {
           const body = tables
             .map(
               (table) =>
-                `<h2>${table.name}</h2>${rowsToHtml(table.rows, headerRow)}`,
+                `<h2>${escapeHtml(table.name)}</h2>${rowsToHtml(table.rows, headerRow)}`,
             )
             .join('\n');
           const markdown = tables
-            .map((table) => `## ${table.name}\n\n${rowsToMarkdown(table.rows, headerRow)}`)
+            .map((table) => `## ${escapeHtml(table.name)}\n\n${rowsToMarkdown(table.rows, headerRow)}`)
             .join('\n\n');
           onProgress(1);
           return {

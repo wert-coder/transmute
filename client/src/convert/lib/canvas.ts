@@ -13,6 +13,17 @@ export interface DecodedImage {
 
 const MAX_PIXELS = 80_000_000;
 
+function exceedsPixelLimit(width: number, height: number): boolean {
+  return width > 0 && height > 0 && width * height > MAX_PIXELS;
+}
+
+function tooLargeError(): ConversionError {
+  return new ConversionError(
+    'This image is too large to process safely in a browser tab.',
+    'Resize it below 80 megapixels first.',
+  );
+}
+
 function canvasOf(width: number, height: number): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, Math.round(width));
@@ -77,6 +88,10 @@ export async function decodeImage(file: Blob, ext: string): Promise<DecodedImage
     }
     const blob = Array.isArray(converted) ? converted[0] : converted;
     const decoded = await bitmapOrImage(blob);
+    if (exceedsPixelLimit(decoded.width, decoded.height)) {
+      decoded.dispose?.();
+      throw tooLargeError();
+    }
     decoded.notes.push('HEIC was decoded in the browser.');
     return decoded;
   }
@@ -87,10 +102,18 @@ export async function decodeImage(file: Blob, ext: string): Promise<DecodedImage
     const pages = UTIF.decode(buffer);
     if (!pages.length) throw new ConversionError('This TIFF has no readable pages.');
     const page = pages[0];
+    const widthTag = page['t256'];
+    const heightTag = page['t257'];
+    const taggedWidth =
+      Array.isArray(widthTag) && typeof widthTag[0] === 'number' ? widthTag[0] : 0;
+    const taggedHeight =
+      Array.isArray(heightTag) && typeof heightTag[0] === 'number' ? heightTag[0] : 0;
+    if (exceedsPixelLimit(taggedWidth, taggedHeight)) throw tooLargeError();
     UTIF.decodeImage(buffer, page);
-    const rgba = UTIF.toRGBA8(page);
     const width = page.width;
     const height = page.height;
+    if (exceedsPixelLimit(width, height)) throw tooLargeError();
+    const rgba = UTIF.toRGBA8(page);
     const canvas = canvasOf(width, height);
     const ctx = contextOf(canvas);
     const imageData = ctx.createImageData(width, height);
@@ -105,12 +128,9 @@ export async function decodeImage(file: Blob, ext: string): Promise<DecodedImage
   }
 
   const decoded = await bitmapOrImage(file);
-  if (decoded.width * decoded.height > MAX_PIXELS) {
+  if (exceedsPixelLimit(decoded.width, decoded.height)) {
     decoded.dispose?.();
-    throw new ConversionError(
-      'This image is too large to process safely in a browser tab.',
-      'Resize it below 80 megapixels first.',
-    );
+    throw tooLargeError();
   }
   if (ext === 'gif') {
     decoded.notes.push('Only the first frame of the GIF is used.');
