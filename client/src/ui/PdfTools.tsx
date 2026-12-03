@@ -97,9 +97,19 @@ export function PdfTools({
   const addMergeFiles = (files: FileList | null) => {
     if (!files?.length) return;
     let total = mergeFiles.reduce((sum, file) => sum + file.size, 0);
+    let count = mergeFiles.length;
+    const seen = new Set(
+      mergeFiles.map((file) => `${file.name}:${file.size}:${file.lastModified}`),
+    );
     const accepted: File[] = [];
     let problem = '';
     for (const file of Array.from(files)) {
+      const key = `${file.name}:${file.size}:${file.lastModified}`;
+      if (seen.has(key)) continue;
+      if (count >= MAX_MERGE_FILES) {
+        problem ||= `Up to ${MAX_MERGE_FILES} PDFs can be merged at once.`;
+        continue;
+      }
       const issue = pdfProblem(file);
       if (issue) {
         problem ||= issue;
@@ -109,23 +119,14 @@ export function PdfTools({
         problem ||= `${file.name}: adding it would push the merge past the 1 GB memory guard.`;
         continue;
       }
+      seen.add(key);
+      count += 1;
       total += file.size;
       accepted.push(file);
     }
     setMergeError(problem);
     if (!accepted.length) return;
-    setMergeFiles((previous) => {
-      const seen = new Set(previous.map((file) => `${file.name}:${file.size}:${file.lastModified}`));
-      const next = [...previous];
-      for (const file of accepted) {
-        const key = `${file.name}:${file.size}:${file.lastModified}`;
-        if (!seen.has(key) && next.length < MAX_MERGE_FILES) {
-          seen.add(key);
-          next.push(file);
-        }
-      }
-      return next;
-    });
+    setMergeFiles((previous) => [...previous, ...accepted]);
   };
 
   const chooseSinglePdf = (
