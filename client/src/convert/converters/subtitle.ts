@@ -8,11 +8,12 @@ interface Cue {
 }
 
 function parseTimestamp(value: string): number {
-  const match = value.trim().match(/^(\d{1,2}):(\d{2}):(\d{2})[.,](\d{1,3})/);
+  // WebVTT allows both HH:MM:SS.mmm and MM:SS.mmm.
+  const match = value.trim().match(/^(?:(\d{1,2}):)?(\d{2}):(\d{2})[.,](\d{1,3})/);
   if (!match) return 0;
   const ms = Number(match[4].padEnd(3, '0').slice(0, 3));
   return (
-    Number(match[1]) * 3600000 +
+    (match[1] ? Number(match[1]) : 0) * 3600000 +
     Number(match[2]) * 60000 +
     Number(match[3]) * 1000 +
     ms

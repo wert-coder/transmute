@@ -120,12 +120,20 @@ export function rowsFromValue(value: unknown): { rows: Row[]; hasHeader: boolean
 
 export function objectsFromRows(rows: Row[], hasHeader: boolean): Record<string, string>[] {
   if (!rows.length) return [];
+  const used = new Set<string>();
+  const uniqueKey = (base: string): string => {
+    let key = base;
+    let counter = 2;
+    while (used.has(key)) key = `${base}_${counter++}`;
+    used.add(key);
+    return key;
+  };
   const header = hasHeader
     ? rows[0].map((cell, index) => {
         const text = cellText(cell).trim();
-        return text || `column_${index + 1}`;
+        return uniqueKey(text || `column_${index + 1}`);
       })
-    : rows[0].map((_, index) => `column_${index + 1}`);
+    : rows[0].map((_, index) => uniqueKey(`column_${index + 1}`));
   const body = hasHeader ? rows.slice(1) : rows;
   return body.map((row) => {
     const object: Record<string, string> = {};

@@ -167,11 +167,12 @@ DOCX/EPUB writers. More detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) a
 
 ## Releases
 
-Current release: **v1.2.2** (3 December 2026)
+Current release: **v1.2.3** (3 December 2026)
 
 | Version | Date | Highlights |
 | --- | --- | --- |
-| **v1.2.2** | 2026-12-03 | Escaped spreadsheet headings and added HEIC/TIFF pixel guards |
+| **v1.2.3** | 2026-12-03 | WebVTT short timestamps, duplicate headers and PDF tool limits |
+| v1.2.2 | 2026-12-03 | Escaped spreadsheet headings and added HEIC/TIFF pixel guards |
 | v1.2.1 | 2026-12-02 | PDF range hardening, PDF.js 6.2.108 and SheetJS 0.20.3 security updates |
 | v1.2.0 | 2026-11-29 | PDF-to-images-first flow, light-first redesign, GitHub Pages mirror |
 | v1.0.0 | 2026-11-26 | First complete client-side release: 312 edges, PDF toolkit and PWA shell |

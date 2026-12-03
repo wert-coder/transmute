@@ -3,6 +3,17 @@
 All notable changes to Transmute are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## 1.2.3 — 2026-12-03
+
+### Fixed
+
+- WebVTT timestamps without an hours component (`MM:SS.mmm`) now parse correctly instead of
+  resetting to zero.
+- Duplicate CSV and spreadsheet headers are made unique (`name`, `name_2`, …) when converting
+  to JSON, YAML or XML, so columns are no longer silently dropped.
+- The PDF tools now reject non-PDF files and inputs above the 150 MB PDF limit, and block
+  merges that would exceed the 1 GB memory guard.
+
 ## 1.2.2 — 2026-12-03
 
 ### Fixed

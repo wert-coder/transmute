@@ -64,6 +64,16 @@ Dialogue: 0,0:00:04.00,0:00:06.00,Default,,0,0,0,,Second cue
     expect(output).toContain('2\n00:00:04,000 --> 00:00:06,000\nSecond cue');
   });
 
+  it('parses WebVTT timestamps without an hours component', async () => {
+    const shortVtt = `WEBVTT
+
+01:02.500 --> 01:04.250
+Short form
+`;
+    const output = await convert(shortVtt, 'vtt', 'srt');
+    expect(output).toContain('00:01:02,500 --> 00:01:04,250');
+  });
+
   it('rejects files with no cues', async () => {
     await expect(convert('not a subtitle file', 'srt', 'vtt')).rejects.toThrow(
       /No subtitle cues/,

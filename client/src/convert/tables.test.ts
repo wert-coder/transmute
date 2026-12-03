@@ -69,6 +69,12 @@ describe('table parsing and serialization', () => {
     ]);
   });
 
+  it('keeps every column when headers repeat', () => {
+    expect(objectsFromRows([['name', 'name', 'name'], ['Ada', 'Lovelace', 'mathematician']], true)).toEqual([
+      { name: 'Ada', name_2: 'Lovelace', name_3: 'mathematician' },
+    ]);
+  });
+
   it('escapes HTML and markdown table cells', () => {
     const html = rowsToHtml([['<b>Name</b>', 'Note'], ['Ada & Grace', 'a|b']], true);
     expect(html).toContain('&lt;b&gt;Name&lt;/b&gt;');

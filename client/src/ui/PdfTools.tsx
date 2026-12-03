@@ -1,12 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import { friendlyError } from '../convert/errors';
 import { baseName, bytesToBlob, downloadBlob, formatBytes, zipBlob } from '../convert/lib/files';
+import { LIMITS, preflightMessage } from '../convert/limits';
 import { mergePdfs, rotatePdf, splitPdf } from '../convert/lib/pdf';
 import { dateStamp } from './format';
 import type { PdfTool } from './model';
 import { Icon, Spinner } from './Icon';
 
 const MAX_MERGE_FILES = 20;
+
+function pdfProblem(file: File): string | null {
+  if (file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) {
+    return `${file.name} is not a PDF file.`;
+  }
+  return preflightMessage('pdf', file.size);
+}
 
 async function runTool(
   setBusy: (busy: boolean) => void,
@@ -88,11 +96,28 @@ export function PdfTools({
 
   const addMergeFiles = (files: FileList | null) => {
     if (!files?.length) return;
-    setMergeError('');
+    let total = mergeFiles.reduce((sum, file) => sum + file.size, 0);
+    const accepted: File[] = [];
+    let problem = '';
+    for (const file of Array.from(files)) {
+      const issue = pdfProblem(file);
+      if (issue) {
+        problem ||= issue;
+        continue;
+      }
+      if (total + file.size > LIMITS.maxTotalBytes) {
+        problem ||= `${file.name}: adding it would push the merge past the 1 GB memory guard.`;
+        continue;
+      }
+      total += file.size;
+      accepted.push(file);
+    }
+    setMergeError(problem);
+    if (!accepted.length) return;
     setMergeFiles((previous) => {
       const seen = new Set(previous.map((file) => `${file.name}:${file.size}:${file.lastModified}`));
       const next = [...previous];
-      for (const file of Array.from(files)) {
+      for (const file of accepted) {
         const key = `${file.name}:${file.size}:${file.lastModified}`;
         if (!seen.has(key) && next.length < MAX_MERGE_FILES) {
           seen.add(key);
@@ -101,6 +126,17 @@ export function PdfTools({
       }
       return next;
     });
+  };
+
+  const chooseSinglePdf = (
+    file: File | null,
+    setFile: (value: File | null) => void,
+    setError: (value: string) => void,
+  ) => {
+    if (!file) return;
+    const problem = pdfProblem(file);
+    setError(problem ?? '');
+    setFile(problem ? null : file);
   };
 
   const merge = () =>
@@ -239,8 +275,7 @@ export function PdfTools({
             accept=".pdf,application/pdf"
             className="visually-hidden"
             onChange={(event) => {
-              setSplitFile(event.target.files?.[0] ?? null);
-              setSplitError('');
+              chooseSinglePdf(event.target.files?.[0] ?? null, setSplitFile, setSplitError);
               event.target.value = '';
             }}
           />
@@ -319,8 +354,7 @@ export function PdfTools({
             accept=".pdf,application/pdf"
             className="visually-hidden"
             onChange={(event) => {
-              setRotateFile(event.target.files?.[0] ?? null);
-              setRotateError('');
+              chooseSinglePdf(event.target.files?.[0] ?? null, setRotateFile, setRotateError);
               event.target.value = '';
             }}
           />
