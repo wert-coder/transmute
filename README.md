@@ -52,6 +52,8 @@ images, documents, spreadsheets, ebooks, subtitles, audio and video.
   cancellation, retries and ZIP download.
 - **PDF toolkit.** Merge up to 20 PDFs, split page ranges and rotate pages locally.
 - **Private by construction.** No accounts, queues, telemetry, remote fonts or CDN scripts.
+- **Polished, responsive workspace.** One shared grid from small phones to desktop, reviewed
+  in light and dark mode with consistent focus states and accessible secondary text.
 - **Installable PWA.** Offline app shell, light-first design with an optional dark theme,
   keyboard support and layouts down to small phones.
 
@@ -167,11 +169,12 @@ DOCX/EPUB writers. More detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) a
 
 ## Releases
 
-Current release: **v1.2.3** (3 December 2026)
+Current release: **v1.3.0** (3 December 2026)
 
 | Version | Date | Highlights |
 | --- | --- | --- |
-| **v1.2.3** | 2026-12-03 | WebVTT short timestamps, duplicate headers and PDF tool limits |
+| **v1.3.0** | 2026-12-03 | Full UI/UX revamp: shared grid, new home hero, help layout and responsive polish |
+| v1.2.3 | 2026-12-03 | WebVTT short timestamps, duplicate headers and PDF tool limits |
 | v1.2.2 | 2026-12-03 | Escaped spreadsheet headings and added HEIC/TIFF pixel guards |
 | v1.2.1 | 2026-12-02 | PDF range hardening, PDF.js 6.2.108 and SheetJS 0.20.3 security updates |
 | v1.2.0 | 2026-11-29 | PDF-to-images-first flow, light-first redesign, GitHub Pages mirror |

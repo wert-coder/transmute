@@ -174,10 +174,10 @@ export function PdfToImages() {
         </span>
         <div className="pdf-images-copy">
           <div className="pdf-images-title-row">
-            <h2 id="pdf-images-title">Convert a PDF</h2>
+            <h2 id="pdf-images-title">Start with a PDF</h2>
             <span className="pdf-images-badge">Popular</span>
           </div>
-          <p>Every page becomes a separate JPG or PNG. Files never leave your device.</p>
+          <p>Every page becomes a separate JPG or PNG. Choose a file to begin.</p>
         </div>
       </div>
 

@@ -1,10 +1,19 @@
 import { FormatsSection } from './FormatsSection';
-import { Icon } from './Icon';
+import { Icon, Wordmark } from './Icon';
+import type { View } from './model';
 
 interface HelpProps {
   version: number;
   onPickFormat: (ext: string) => void;
 }
+
+const TOC: Array<{ id: string; label: string }> = [
+  { id: 'how-it-works', label: 'How it works' },
+  { id: 'privacy', label: 'Privacy' },
+  { id: 'formats', label: 'Supported formats' },
+  { id: 'good-to-know', label: 'Good to know' },
+  { id: 'faq', label: 'FAQ' },
+];
 
 const FAQS = [
   {
@@ -34,83 +43,186 @@ const FAQS = [
   },
 ];
 
+function scrollToSection(id: string) {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 export function Help({ version, onPickFormat }: HelpProps) {
   return (
     <section className="help" id="help">
-      <div className="page-head">
-        <h1>Help</h1>
-        <p>How Transmute works, what it supports, and where your files go.</p>
+      <div className="help-hero">
+        <span className="eyebrow">
+          <span className="eyebrow-dot" aria-hidden="true" />
+          Help center
+        </span>
+        <h1>Help &amp; privacy</h1>
+        <p>
+          How Transmute works, what it supports, and why your files never leave this browser
+          tab.
+        </p>
+        <div className="help-badges">
+          <span>
+            <Icon name="lock" size={14} />
+            No uploads
+          </span>
+          <span>
+            <Icon name="shield" size={14} />
+            No account
+          </span>
+          <span>
+            <Icon name="clock" size={14} />
+            Offline after first load
+          </span>
+        </div>
       </div>
 
-      <section className="help-section">
-        <h2>How it works</h2>
-        <ol className="help-steps">
-          <li>
-            <strong>Add files.</strong> Drag them into the window or choose them from your device.
-          </li>
-          <li>
-            <strong>Choose an output.</strong> Set one format for every file, or change each file
-            individually.
-          </li>
-          <li>
-            <strong>Download.</strong> Save results one at a time, or all together as a ZIP.
-          </li>
-        </ol>
-      </section>
+      <div className="help-layout">
+        <aside className="help-aside">
+          <nav className="help-toc" aria-label="On this page">
+            <span className="help-toc-title">On this page</span>
+            {TOC.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => scrollToSection(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </nav>
 
-      <FormatsSection version={version} onPickFormat={onPickFormat} />
+          <div className="help-aside-note">
+            <span className="help-aside-note-icon" aria-hidden="true">
+              <Icon name="lock" size={16} />
+            </span>
+            <strong>Private by architecture</strong>
+            <p>No account, no analytics and no upload endpoint.</p>
+          </div>
+        </aside>
 
-      <section className="help-section" id="privacy">
-        <h2>Privacy</h2>
-        <p>
-          Transmute is a static website. There is no application server, no account, no analytics
-          and no upload endpoint. Files are read locally and passed between converters as Blobs in
-          this browser tab.
-        </p>
-        <p>
-          The first audio or video conversion downloads a ~10 MB engine from this site and caches
-          it. That request contains no file data.
-        </p>
-      </section>
+        <div className="help-body">
+          <section className="help-section" id="how-it-works">
+            <span className="section-kicker">Basics</span>
+            <h2>How it works</h2>
+            <ol className="help-steps">
+              <li>
+                <strong>Add files.</strong> Drag them into the window, paste them, or choose them
+                from your device.
+              </li>
+              <li>
+                <strong>Choose an output.</strong> Set one format for every file, or change each
+                file individually.
+              </li>
+              <li>
+                <strong>Download.</strong> Save results one at a time, or all together as a ZIP.
+              </li>
+            </ol>
+          </section>
 
-      <section className="help-section">
-        <h2>Good to know</h2>
-        <ul className="help-list">
-          <li>Scanned PDFs are not OCR&apos;d. PDF-to-image still works.</li>
-          <li>HTML-to-PDF output is visual; the text is not selectable.</li>
-          <li>DOCX output is text-focused and does not include images.</li>
-          <li>Large audio and video files can take a while in the browser.</li>
-          <li>Chrome, Edge and Brave have the widest codec support; Safari and Firefox vary.</li>
-        </ul>
-      </section>
+          <section className="help-section" id="privacy">
+            <span className="section-kicker">Security</span>
+            <h2>Privacy</h2>
+            <p>
+              Transmute is a static website. There is no application server, no account, no
+              analytics and no upload endpoint. Files are read locally and passed between
+              converters as Blobs in this browser tab.
+            </p>
+            <p>
+              The first audio or video conversion downloads a ~10 MB engine from this site and
+              caches it. That request contains no file data.
+            </p>
+          </section>
 
-      <section className="help-section">
-        <h2>FAQ</h2>
-        <div className="faq-list">
-          {FAQS.map((faq) => (
-            <details key={faq.question} className="faq-item">
-              <summary>
-                <span>{faq.question}</span>
-                <Icon name="chevron" size={16} className="faq-icon" />
-              </summary>
-              <p>{faq.answer}</p>
-            </details>
-          ))}
+          <FormatsSection version={version} onPickFormat={onPickFormat} />
+
+          <section className="help-section" id="good-to-know">
+            <span className="section-kicker">Limits</span>
+            <h2>Good to know</h2>
+            <ul className="help-list">
+              <li>Scanned PDFs are not OCR&apos;d. PDF-to-image still works.</li>
+              <li>HTML-to-PDF output is visual; the text is not selectable.</li>
+              <li>DOCX output is text-focused and does not include images.</li>
+              <li>Large audio and video files can take a while in the browser.</li>
+              <li>
+                Chrome, Edge and Brave have the widest codec support; Safari and Firefox vary.
+              </li>
+            </ul>
+          </section>
+
+          <section className="help-section" id="faq">
+            <span className="section-kicker">Answers</span>
+            <h2>FAQ</h2>
+            <div className="faq-list">
+              {FAQS.map((faq) => (
+                <details key={faq.question} className="faq-item">
+                  <summary>
+                    <span>{faq.question}</span>
+                    <Icon name="chevron" size={16} className="faq-icon" />
+                  </summary>
+                  <p>{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+          </section>
         </div>
-      </section>
+      </div>
     </section>
   );
 }
 
-export function Footer() {
+export function Footer({ onNavigate }: { onNavigate: (view: View) => void }) {
   return (
     <footer className="site-footer">
       <div className="footer-inner">
-        <span className="footer-note">
-          <Icon name="lock" size={13} />
-          Files stay on your device
-        </span>
-        <span>Transmute · MIT licensed</span>
+        <div className="footer-brand">
+          <Wordmark />
+          <p>Private file conversion, right in your browser.</p>
+        </div>
+
+        <nav className="footer-nav" aria-label="Footer">
+          <a
+            href="#convert"
+            onClick={(event) => {
+              event.preventDefault();
+              onNavigate('convert');
+            }}
+          >
+            Convert
+          </a>
+          <a
+            href="#pdf-tools"
+            onClick={(event) => {
+              event.preventDefault();
+              onNavigate('tools');
+            }}
+          >
+            PDF tools
+          </a>
+          <a
+            href="#help"
+            onClick={(event) => {
+              event.preventDefault();
+              onNavigate('help');
+            }}
+          >
+            Help
+          </a>
+          <a
+            href="https://github.com/wert-coder/transmute"
+            target="_blank"
+            rel="noreferrer"
+          >
+            GitHub
+          </a>
+        </nav>
+
+        <div className="footer-meta">
+          <span className="footer-note">
+            <Icon name="lock" size={13} />
+            Files stay on your device
+          </span>
+          <span>MIT licensed</span>
+        </div>
       </div>
     </footer>
   );

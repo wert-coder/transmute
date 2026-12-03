@@ -176,9 +176,13 @@ export function PdfTools({
   return (
     <section className="tools" id="tools" aria-labelledby="tools-title">
       <div className="page-head">
+        <span className="eyebrow">
+          <span className="eyebrow-dot" aria-hidden="true" />
+          PDF toolkit
+        </span>
         <h1 id="tools-title">PDF tools</h1>
         <p>
-          Merge, split, or rotate a PDF. Need JPG or PNG images?{' '}
+          Merge, split, or rotate a PDF without sending it anywhere. Need JPG or PNG images?{' '}
           {onOpenImages && (
             <button type="button" className="link-button" onClick={onOpenImages}>
               Use PDF to images
@@ -237,6 +241,12 @@ export function PdfTools({
                 </li>
               ))}
             </ul>
+          )}
+
+          {mergeFiles.length === 0 && (
+            <p className="tool-hint">
+              Add at least two PDFs. Files are merged in the order shown.
+            </p>
           )}
 
           {mergeError && (

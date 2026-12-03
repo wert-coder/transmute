@@ -45,15 +45,21 @@ export function Header({ theme, view, onNavigate, onToggleTheme }: HeaderProps) 
           ))}
         </nav>
 
-        <button
-          type="button"
-          className="icon-button theme-toggle"
-          onClick={onToggleTheme}
-          aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-          title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
-        >
-          <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={18} />
-        </button>
+        <div className="header-actions">
+          <span className="header-privacy">
+            <Icon name="shield" size={14} />
+            100% local
+          </span>
+          <button
+            type="button"
+            className="icon-button theme-toggle"
+            onClick={onToggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+          >
+            <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={18} />
+          </button>
+        </div>
       </div>
     </header>
   );

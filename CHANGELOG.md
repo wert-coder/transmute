@@ -3,6 +3,29 @@
 All notable changes to Transmute are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## 1.3.0 — 2026-12-03
+
+### Changed
+
+- Rebuilt the interface around one 1120px content grid. The header, workspace, PDF tools,
+  help page and footer now share the same edges and spacing at every width.
+- Added a proper home hero: a plain-language value proposition, three privacy assurances and
+  a featured PDF-to-images card, followed by a single universal file drop and the PDF tools.
+- Reworked the Help page into a documentation layout with a sticky table of contents, privacy
+  badges and clearer section hierarchy.
+- Expanded the footer with in-app navigation and the project link.
+- Replaced the accumulated stylesheet with a documented design-token system, stronger text
+  contrast, consistent focus states, a segmented mobile navigation and balanced dark mode.
+- The PDF tools cards now share a row height, with a helper message explaining merge order.
+- Corrected the home limit summary: 500 MB per file, 150 MB for PDFs, 300 MB for audio and
+  video, and a 1 GB total cap.
+
+### Verified
+
+- No horizontal overflow at 320, 360, 390, 768, 900, 1024 and 1280px across Convert, PDF
+  tools and Help.
+- Light and dark screenshots reviewed at desktop and mobile sizes.
+
 ## 1.2.3 — 2026-12-03
 
 ### Fixed

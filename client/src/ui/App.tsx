@@ -390,64 +390,108 @@ export function App() {
       <main id="main">
         {view === 'convert' && (
           <section className="converter" id="workbench">
-            <div className="page-head">
-              <h1>{items.length ? 'Convert files' : 'PDF to images'}</h1>
-              <p>
-                {items.length
-                  ? 'Choose a format, then convert. Everything stays on your device.'
-                  : 'Turn PDF pages into JPG or PNG images. Or convert another file type below.'}
-              </p>
-            </div>
-
             {items.length === 0 ? (
-              <PdfToImages />
-            ) : (
-              <Dropzone
-                compact
-                dragging={dragging}
-                disabled={isRunning}
-                onPick={pickFiles}
-              />
-            )}
-
-            <Notices
-              notices={notices}
-              onDismiss={(id) =>
-                setNotices((previous) => previous.filter((notice) => notice.id !== id))
-              }
-            />
-
-            {items.length === 0 && (
               <>
-                <section className="other-convert" aria-labelledby="other-convert-title">
-                  <div className="other-convert-head">
-                    <h2 id="other-convert-title">Convert other files</h2>
-                    <span>Images, documents, spreadsheets, ebooks, audio and video</span>
-                  </div>
-                  <Dropzone
-                    compact
-                    dragging={dragging}
-                    disabled={isRunning}
-                    onPick={pickFiles}
-                    title="Choose files to convert"
-                    subtitle="Drag and drop, or choose from your device"
-                    showCta
-                  />
-                </section>
-
-                <p className="converter-note">
-                  Up to {LIMITS.maxFiles} files, 500 MB each. Files never leave your device.
-                </p>
-
-                <section className="home-tools" aria-labelledby="home-tools-title">
-                  <div className="home-tools-head">
-                    <h2 id="home-tools-title">PDF tools</h2>
+                <div className="home-hero">
+                  <div className="hero-copy">
+                    <span className="eyebrow">
+                      <span className="eyebrow-dot" aria-hidden="true" />
+                      Private by design
+                    </span>
+                    <h1>
+                      PDF to images,
+                      <span className="hero-line">without the upload.</span>
+                    </h1>
+                    <p className="hero-lede">
+                      Turn every page into a crisp JPG or PNG, then convert documents, images,
+                      audio and video in the same private workspace.
+                    </p>
+                    <ul className="hero-points">
+                      <li>
+                        <span className="hero-point-icon" aria-hidden="true">
+                          <Icon name="shield" size={16} />
+                        </span>
+                        <span>
+                          <strong>100% local</strong>
+                          Files never leave your device
+                        </span>
+                      </li>
+                      <li>
+                        <span className="hero-point-icon" aria-hidden="true">
+                          <Icon name="zap" size={16} />
+                        </span>
+                        <span>
+                          <strong>No account</strong>
+                          Open it and start converting
+                        </span>
+                      </li>
+                      <li>
+                        <span className="hero-point-icon" aria-hidden="true">
+                          <Icon name="clock" size={16} />
+                        </span>
+                        <span>
+                          <strong>Offline-ready</strong>
+                          Engines cache after first use
+                        </span>
+                      </li>
+                    </ul>
                     <button
                       type="button"
-                      className="text-button"
+                      className="hero-link"
+                      onClick={() => navigate('help')}
+                    >
+                      Browse every supported format
+                      <Icon name="arrow" size={15} />
+                    </button>
+                  </div>
+
+                  <div className="hero-widget">
+                    <PdfToImages />
+                  </div>
+                </div>
+
+                <section className="any-convert" aria-labelledby="other-convert-title">
+                  <div className="any-convert-copy">
+                    <span className="section-kicker">Every other format</span>
+                    <h2 id="other-convert-title">Convert another file</h2>
+                    <p>
+                      Images, documents, spreadsheets, ebooks, audio and video. Add a file, pick
+                      an output, and it converts in this tab.
+                    </p>
+                  </div>
+                  <div className="any-convert-action">
+                    <Dropzone
+                      compact
+                      dragging={dragging}
+                      disabled={isRunning}
+                      onPick={pickFiles}
+                      title="Choose files to convert"
+                      subtitle="Drag and drop, or browse your device"
+                      showCta
+                    />
+                    <p className="converter-note">
+                      Up to {LIMITS.maxFiles} files · {formatBytes(LIMITS.maxFileBytes)} each ·{' '}
+                      {formatBytes(LIMITS.maxTotalBytes)} total. PDFs up to{' '}
+                      {formatBytes(LIMITS.maxPdfBytes)}; audio and video up to{' '}
+                      {formatBytes(LIMITS.maxMediaBytes)}.
+                    </p>
+                  </div>
+                </section>
+
+                <section className="home-tools" aria-labelledby="home-tools-title">
+                  <div className="section-head">
+                    <div>
+                      <span className="section-kicker">PDF toolkit</span>
+                      <h2 id="home-tools-title">More PDF tools</h2>
+                      <p>Small, focused tools for everyday PDF cleanup.</p>
+                    </div>
+                    <button
+                      type="button"
+                      className="button button-secondary button-small"
                       onClick={() => navigate('tools')}
                     >
                       View all
+                      <Icon name="arrow" size={15} />
                     </button>
                   </div>
                   <div className="home-tool-grid">
@@ -459,7 +503,7 @@ export function App() {
                         onClick={() => openPdfTool(tool.id)}
                       >
                         <span className="home-tool-icon" aria-hidden="true">
-                          <Icon name={tool.icon} size={18} />
+                          <Icon name={tool.icon} size={19} />
                         </span>
                         <span className="home-tool-copy">
                           <strong>{tool.title}</strong>
@@ -471,17 +515,43 @@ export function App() {
                   </div>
                 </section>
 
-                <p className="home-help">
-                  Need a specific format?{' '}
-                  <button type="button" className="link-button" onClick={() => navigate('help')}>
-                    See all supported formats
-                  </button>
-                </p>
+                <div className="home-help">
+                  <Icon name="spark" size={16} />
+                  <p>
+                    Need a specific conversion?{' '}
+                    <button type="button" className="link-button" onClick={() => navigate('help')}>
+                      See all supported formats
+                    </button>
+                  </p>
+                </div>
               </>
-            )}
-
-            {items.length > 0 && (
+            ) : (
               <>
+                <div className="workspace-head">
+                  <div>
+                    <span className="eyebrow">Workspace</span>
+                    <h1>Convert files</h1>
+                    <p>Pick an output for each file, then run the batch. Nothing leaves this tab.</p>
+                  </div>
+                  <span className="workspace-meta">
+                    {items.length} file{items.length === 1 ? '' : 's'} · {formatBytes(totalBytes)}
+                  </span>
+                </div>
+
+                <Dropzone
+                  compact
+                  dragging={dragging}
+                  disabled={isRunning}
+                  onPick={pickFiles}
+                />
+
+                <Notices
+                  notices={notices}
+                  onDismiss={(id) =>
+                    setNotices((previous) => previous.filter((notice) => notice.id !== id))
+                  }
+                />
+
                 {items.length > 1 && commonTargets.length > 0 && (
                   <div className="format-bar">
                     <div className="format-bar-copy">
@@ -693,7 +763,7 @@ export function App() {
         )}
       </main>
 
-      <Footer />
+      <Footer onNavigate={navigate} />
 
       <input
         ref={inputRef}
