@@ -175,9 +175,8 @@ export function PdfToImages() {
         <div className="pdf-images-copy">
           <div className="pdf-images-title-row">
             <h2 id="pdf-images-title">Start with a PDF</h2>
-            <span className="pdf-images-badge">Popular</span>
           </div>
-          <p>Every page becomes a separate JPG or PNG. Choose a file to begin.</p>
+          <p>Every page becomes a separate JPG or PNG. Files stay in this tab.</p>
         </div>
       </div>
 
@@ -196,60 +195,74 @@ export function PdfToImages() {
       />
 
       {!file && (
-        <div
-          className="pdf-images-drop"
-          role="button"
-          tabIndex={0}
-          aria-label="Choose a PDF to turn into images"
-          onClick={pickFile}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' || event.key === ' ') {
-              event.preventDefault();
-              pickFile();
-            }
-          }}
-        >
-          <span className="pdf-images-drop-icon" aria-hidden="true">
-            <Icon name="upload" size={20} />
+        <>
+          <div
+            className="pdf-images-drop"
+            role="button"
+            tabIndex={0}
+            aria-label="Choose a PDF to turn into images"
+            onClick={pickFile}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                pickFile();
+              }
+            }}
+          >
+            <span className="pdf-images-drop-icon" aria-hidden="true">
+              <Icon name="upload" size={22} />
+            </span>
+            <span className="pdf-images-drop-copy">
+              <strong>Drop a PDF here</strong>
+              <span>or choose one from your device</span>
+            </span>
+            <span className="button button-primary pdf-images-drop-button">Select PDF</span>
+          </div>
+
+          <div className="pdf-images-features">
+            <span>
+              <Icon name="image" size={13} />
+              JPG or PNG
+            </span>
+            <span>
+              <Icon name="layers" size={13} />
+              Page ranges
+            </span>
+            <span>
+              <Icon name="lock" size={13} />
+              Password PDFs
+            </span>
+          </div>
+        </>
+      )}
+
+      {file && (
+        <div className="pdf-images-file">
+          <span className="file-type type-document" aria-hidden="true">
+            PDF
           </span>
-          <span className="pdf-images-drop-copy">
-            <strong>Choose a PDF</strong>
-            <span>JPG by default · page range optional</span>
+          <span className="pdf-images-file-copy">
+            <strong title={file.name}>{file.name}</strong>
+            <span>{formatBytes(file.size)}</span>
           </span>
-          <span className="button button-primary pdf-images-drop-button">Select PDF</span>
+          <button type="button" className="text-button" onClick={pickFile} disabled={busy}>
+            Change
+          </button>
+          <button
+            type="button"
+            className="icon-button"
+            onClick={startOver}
+            disabled={busy}
+            aria-label="Remove PDF"
+            title="Remove"
+          >
+            <Icon name="close" size={16} />
+          </button>
         </div>
       )}
 
       {file && !result && (
         <>
-          <div className="pdf-images-file">
-            <span className="file-type type-document" aria-hidden="true">
-              PDF
-            </span>
-            <span className="pdf-images-file-copy">
-              <strong title={file.name}>{file.name}</strong>
-              <span>{formatBytes(file.size)} · stays in this tab</span>
-            </span>
-            <button
-              type="button"
-              className="text-button"
-              onClick={pickFile}
-              disabled={busy}
-            >
-              Change
-            </button>
-            <button
-              type="button"
-              className="icon-button"
-              onClick={startOver}
-              disabled={busy}
-              aria-label="Remove PDF"
-              title="Remove"
-            >
-              <Icon name="close" size={16} />
-            </button>
-          </div>
-
           <div className="pdf-images-controls">
             <div className="format-toggle" role="group" aria-label="Image format">
               {FORMATS.map((option) => (
@@ -305,53 +318,47 @@ export function PdfToImages() {
             </div>
           )}
 
-          <details className="pdf-images-more">
-            <summary>
-              More options
-              <Icon name="chevron" size={15} />
-            </summary>
-            <div className="pdf-images-fields">
-              <label className="tool-field">
-                <span>Pages</span>
-                <input
-                  type="text"
-                  value={pages}
-                  onChange={(event) => changePages(event.target.value)}
-                  placeholder="All pages, or 1-3,5"
-                  disabled={busy}
-                />
-                <small>Leave blank for every page.</small>
-              </label>
-              <label className="tool-field">
-                <span>Image quality</span>
-                <select
-                  value={dpi}
-                  onChange={(event) => changeDpi(event.target.value)}
-                  disabled={busy}
-                >
-                  <option value="96">Screen · 96 DPI</option>
-                  <option value="150">Standard · 150 DPI</option>
-                  <option value="300">Print · 300 DPI</option>
-                </select>
-                <small>Higher quality means larger files.</small>
-              </label>
-              <label className="tool-field">
-                <span>PDF password</span>
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(event) => {
-                    setPassword(event.target.value);
-                    clearResult();
-                  }}
-                  placeholder="Optional"
-                  autoComplete="off"
-                  disabled={busy}
-                />
-                <small>Only for protected PDFs.</small>
-              </label>
-            </div>
-          </details>
+          <div className="pdf-images-fields">
+            <label className="tool-field">
+              <span>Pages</span>
+              <input
+                type="text"
+                value={pages}
+                onChange={(event) => changePages(event.target.value)}
+                placeholder="All pages, or 1-3,5"
+                disabled={busy}
+              />
+              <small>Leave blank for every page.</small>
+            </label>
+            <label className="tool-field">
+              <span>Image quality</span>
+              <select
+                value={dpi}
+                onChange={(event) => changeDpi(event.target.value)}
+                disabled={busy}
+              >
+                <option value="96">Screen · 96 DPI</option>
+                <option value="150">Standard · 150 DPI</option>
+                <option value="300">Print · 300 DPI</option>
+              </select>
+              <small>Higher quality means larger files.</small>
+            </label>
+            <label className="tool-field">
+              <span>PDF password</span>
+              <input
+                type="password"
+                value={password}
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                  clearResult();
+                }}
+                placeholder="Optional"
+                autoComplete="off"
+                disabled={busy}
+              />
+              <small>Only for protected PDFs.</small>
+            </label>
+          </div>
         </>
       )}
 
@@ -366,30 +373,47 @@ export function PdfToImages() {
         <div className="pdf-images-result" aria-live="polite">
           <div className="pdf-images-result-main">
             {previewUrl ? (
-              <img className="pdf-images-preview" src={previewUrl} alt="" />
+              <img
+                className="pdf-images-preview"
+                src={previewUrl}
+                alt="Preview of the first converted page"
+              />
             ) : (
-              <span className="result-check" aria-hidden="true">
-                <Icon name="check" size={16} />
+              <span
+                className="pdf-images-preview pdf-images-preview-empty"
+                aria-hidden="true"
+              >
+                <Icon name="check" size={22} />
               </span>
             )}
             <div className="pdf-images-result-copy">
+              <span className="pdf-images-result-badge">
+                <Icon name="check" size={13} />
+                Conversion complete
+              </span>
               <strong>{resultLabel}</strong>
               <span>
                 {file?.name} · {result.format.toUpperCase()} · {result.dpi} DPI ·{' '}
                 {pageCount === 1 ? 'ready to download' : 'ZIP download'}
               </span>
+              <div className="pdf-images-result-actions">
+                <button type="button" className="button button-secondary" onClick={startOver}>
+                  Start over
+                </button>
+                <button type="button" className="button button-primary" onClick={download}>
+                  <Icon name="download" size={16} />
+                  {pageCount === 1 ? 'Download image' : 'Download ZIP'}
+                </button>
+              </div>
             </div>
           </div>
-          <div className="pdf-images-result-actions">
-            <button type="button" className="button button-secondary" onClick={startOver}>
-              Start over
-            </button>
-            <button type="button" className="button button-primary" onClick={download}>
-              <Icon name="download" size={16} />
-              {pageCount === 1 ? 'Download image' : 'Download ZIP'}
-            </button>
-          </div>
         </div>
+      )}
+      {file && (
+        <p className="pdf-images-footnote">
+          <Icon name="lock" size={13} />
+          Processed on this device. Nothing is uploaded.
+        </p>
       )}
     </section>
   );

@@ -52,7 +52,10 @@ images, documents, spreadsheets, ebooks, subtitles, audio and video.
   cancellation, retries and ZIP download.
 - **PDF toolkit.** Merge up to 20 PDFs, split page ranges and rotate pages locally.
 - **Private by construction.** No accounts, queues, telemetry, remote fonts or CDN scripts.
-- **Polished, responsive workspace.** One shared grid from small phones to desktop, reviewed
+- **Focused PDF workspace.** A single PDF-to-images panel keeps format, page range, quality
+  and password controls visible, then shows a first-page preview with the download actions.
+  Other formats and the PDF toolkit live in the utility rail.
+- **Polished, responsive layout.** One shared grid from small phones to desktop, reviewed
   in light and dark mode with consistent focus states and accessible secondary text.
 - **Installable PWA.** Offline app shell, light-first design with an optional dark theme,
   keyboard support and layouts down to small phones.

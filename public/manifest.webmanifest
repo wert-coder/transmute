@@ -1,13 +1,13 @@
 {
   "name": "Transmute — convert files in your browser",
   "short_name": "Transmute",
-  "description": "A simple, private file converter. Images, documents, PDFs, spreadsheets, audio and video convert on your device.",
+  "description": "A simple, private file converter. Turn PDFs into images and convert documents, spreadsheets, audio and video on your device.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#f4f8fd",
-  "theme_color": "#2563eb",
+  "background_color": "#f6f8fc",
+  "theme_color": "#1f5fdb",
   "categories": ["productivity", "utilities"],
   "icons": [
     {

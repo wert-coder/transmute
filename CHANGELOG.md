@@ -3,6 +3,40 @@
 All notable changes to Transmute are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## 1.4.0 — 2026-12-04
+
+### Changed
+
+- Replaced the start-page hero and stacked marketing sections with a focused PDF workspace:
+  a compact title block, a full PDF-to-images panel and a utility rail for other files and
+  the PDF toolkit.
+- Made page range, image quality and PDF password visible in the PDF panel instead of hiding
+  them behind **More options**. The panel now keeps its full height in the selected state.
+- Added a larger first-page preview to the PDF result, with clear start-over and download
+  actions.
+- Standardized page titles, eyebrow labels, icons, card surfaces and spacing across Convert,
+  PDF tools and Help. Page titles now share one responsive scale, and the mobile layout keeps
+  the same hierarchy.
+- Replaced the nested dashed drop target in the utility rail with a solid surface, tightened
+  the rail type hierarchy and made tool arrows visible for touch users.
+- Updated theme and manifest colours plus the README screenshot to match the final palette.
+
+### Fixed
+
+- The PDF panel no longer leaves a blank column when a PDF is selected or converted.
+- The merge tool now reports the 20-PDF limit instead of silently dropping extra files.
+
+### Security
+
+- Updated DOMPurify to 3.5.1 for GHSA-hrxw-jjj6-2g2j. `npm audit --omit=dev` reports zero
+  vulnerabilities.
+
+### Verified
+
+- 42 unit tests, production build and full browser E2E.
+- No horizontal overflow at 320–1440px; light and dark screenshots reviewed at desktop,
+  tablet and mobile sizes.
+
 ## 1.3.0 — 2026-12-03
 
 ### Changed
