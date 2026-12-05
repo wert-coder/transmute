@@ -198,9 +198,16 @@ export function App() {
       }
       if (additions.length) {
         setItems((previous) => [...previous, ...additions]);
+        if (view !== 'convert') {
+          navigate('convert');
+          notify(
+            `Added ${additions.length} file${additions.length === 1 ? '' : 's'} to the workbench.`,
+            'success',
+          );
+        }
       }
     },
-    [isRunning, items, notify],
+    [isRunning, items, navigate, notify, view],
   );
 
   const dragging = useFileDrop(addFiles);

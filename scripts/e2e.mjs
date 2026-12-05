@@ -120,10 +120,40 @@ try {
   const formatCards = await page.locator('#formats .format-card').count();
   assert.ok(formatCards >= 20, `expected a populated format matrix, found ${formatCards}`);
   console.log(`[e2e] help shows ${formatCards} source format cards`);
-  await page.getByRole('button', { name: 'Convert', exact: true }).click();
-  await page.locator('#workbench').waitFor();
+
+  // Dropping files outside the workbench should bring them into view.
+  await page.evaluate((bytes) => {
+    const dataTransfer = new DataTransfer();
+    dataTransfer.items.add(new File([new Uint8Array(bytes)], 'dropped.png', { type: 'image/png' }));
+    document.body.dispatchEvent(
+      new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }),
+    );
+  }, Array.from(PNG));
+  await page.getByRole('heading', { name: 'Convert files' }).waitFor();
+  await page.waitForFunction(() => document.querySelectorAll('.file-card').length === 1);
+  console.log('[e2e] drop on Help opened the workbench');
+  await page.getByRole('button', { name: 'Remove all' }).click();
+  await page.getByRole('heading', { name: 'PDF to images' }).waitFor();
 
   await page.screenshot({ path: join(root, 'test-results/e2e-home.png'), fullPage: true });
+
+  // The featured panel accepts a PDF dropped directly onto it.
+  await page.evaluate((bytes) => {
+    const dataTransfer = new DataTransfer();
+    dataTransfer.items.add(
+      new File([new Uint8Array(bytes)], 'dropped.pdf', { type: 'application/pdf' }),
+    );
+    const target = document.querySelector('.pdf-images-drop');
+    if (!target) throw new Error('PDF drop target is missing');
+    for (const type of ['dragenter', 'dragover', 'drop']) {
+      target.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer }));
+    }
+  }, Array.from(PDF_A));
+  await page.waitForFunction(
+    () => document.querySelector('.pdf-images-file strong')?.textContent === 'dropped.pdf',
+  );
+  console.log('[e2e] PDF dropped directly onto the PDF panel');
+  await page.getByRole('button', { name: 'Remove PDF' }).click();
 
   // PDF to images is the featured flow on the start screen.
   await page.locator('#pdf-images-input').setInputFiles({

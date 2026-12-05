@@ -28,6 +28,10 @@ function fileDrag(event: DragEvent): boolean {
   return Array.from(event.dataTransfer?.types ?? []).includes('Files');
 }
 
+function handledDrop(event: DragEvent): boolean {
+  return event.target instanceof Element && Boolean(event.target.closest('[data-drop-handled]'));
+}
+
 export function useFileDrop(onFiles: (files: File[]) => void): boolean {
   const [dragging, setDragging] = useState(false);
   const depth = useRef(0);
@@ -38,6 +42,11 @@ export function useFileDrop(onFiles: (files: File[]) => void): boolean {
     const onEnter = (event: DragEvent) => {
       if (!fileDrag(event)) return;
       event.preventDefault();
+      if (handledDrop(event)) {
+        depth.current = 0;
+        setDragging(false);
+        return;
+      }
       depth.current += 1;
       setDragging(true);
     };
@@ -45,17 +54,28 @@ export function useFileDrop(onFiles: (files: File[]) => void): boolean {
       if (!fileDrag(event)) return;
       event.preventDefault();
       if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
+      if (handledDrop(event)) {
+        depth.current = 0;
+        setDragging(false);
+      }
     };
     const onLeave = (event: DragEvent) => {
       if (!fileDrag(event)) return;
+      if (handledDrop(event)) {
+        depth.current = 0;
+        setDragging(false);
+        return;
+      }
       depth.current = Math.max(0, depth.current - 1);
       if (depth.current === 0) setDragging(false);
     };
     const onDrop = (event: DragEvent) => {
       if (!fileDrag(event)) return;
+      const handled = event.defaultPrevented || handledDrop(event);
       event.preventDefault();
       depth.current = 0;
       setDragging(false);
+      if (handled) return;
       const files = Array.from(event.dataTransfer?.files ?? []);
       if (files.length) callback.current(files);
     };

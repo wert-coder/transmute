@@ -37,6 +37,7 @@ describe('file naming', () => {
 describe('zip packaging', () => {
   it('writes and reads a zip, with safe paths', async () => {
     expect(safeZipPath('../secret/../file.txt')).toBe('secret/file.txt');
+    expect(safeZipPath('reports/bad:name?.txt')).toBe('reports/bad-name-.txt');
     const blob = zipBlob([
       { name: 'results/one.txt', data: 'one' },
       { name: '../two.txt', data: 'two' },
@@ -46,5 +47,24 @@ describe('zip packaging', () => {
     expect(new TextDecoder().decode(files['results/one.txt'])).toBe('one');
     expect(new TextDecoder().decode(files['two.txt'])).toBe('two');
     expect(Object.keys(files)).toHaveLength(2);
+  });
+
+  it('keeps duplicate zip entries instead of overwriting them', async () => {
+    const blob = zipBlob([
+      { name: 'pages-1-2.pdf', data: 'first' },
+      { name: 'pages-1-2.pdf', data: 'second' },
+      { name: 'folder/report.txt', data: 'a' },
+      { name: 'folder/report.txt', data: 'b' },
+      { name: 'Photo.JPG', data: 'upper' },
+      { name: 'photo.jpg', data: 'lower' },
+    ]);
+    const files = unzipSync(new Uint8Array(await blob.arrayBuffer()));
+    expect(new TextDecoder().decode(files['pages-1-2.pdf'])).toBe('first');
+    expect(new TextDecoder().decode(files['pages-1-2 (2).pdf'])).toBe('second');
+    expect(new TextDecoder().decode(files['folder/report.txt'])).toBe('a');
+    expect(new TextDecoder().decode(files['folder/report (2).txt'])).toBe('b');
+    expect(new TextDecoder().decode(files['Photo.JPG'])).toBe('upper');
+    expect(new TextDecoder().decode(files['photo (2).jpg'])).toBe('lower');
+    expect(Object.keys(files)).toHaveLength(6);
   });
 });

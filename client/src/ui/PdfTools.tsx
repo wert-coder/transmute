@@ -174,6 +174,8 @@ export function PdfTools({
       );
     });
 
+  const mergeLabel = mergeFiles.length >= 2 ? `Merge ${mergeFiles.length} PDFs` : 'Merge PDFs';
+
   return (
     <section className="tools" id="tools" aria-labelledby="tools-title">
       <div className="page-head">
@@ -264,7 +266,7 @@ export function PdfTools({
             disabled={mergeBusy || mergeFiles.length < 2}
           >
             {mergeBusy ? <Spinner size={16} /> : <Icon name="layers" size={16} />}
-            {mergeBusy ? 'Merging…' : `Merge ${mergeFiles.length || ''} PDFs`}
+            {mergeBusy ? 'Merging…' : mergeLabel}
           </button>
         </article>
 

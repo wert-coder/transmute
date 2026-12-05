@@ -152,14 +152,38 @@ export function safeZipPath(name: string): string {
     .replace(/\\/g, '/')
     .split('/')
     .filter((part) => part && part !== '.' && part !== '..')
+    .map((part) => sanitizeFilename(part))
     .join('/');
+}
+
+function uniqueZipPath(name: string, used: Set<string>): string {
+  if (!used.has(name.toLowerCase())) {
+    used.add(name.toLowerCase());
+    return name;
+  }
+  const slash = name.lastIndexOf('/');
+  const directory = slash >= 0 ? name.slice(0, slash + 1) : '';
+  const filename = name.slice(slash + 1);
+  const dot = filename.lastIndexOf('.');
+  const base = dot > 0 ? filename.slice(0, dot) : filename;
+  const extension = dot > 0 ? filename.slice(dot) : '';
+  let counter = 2;
+  let candidate = `${directory}${base} (${counter})${extension}`;
+  while (used.has(candidate.toLowerCase())) {
+    counter += 1;
+    candidate = `${directory}${base} (${counter})${extension}`;
+  }
+  used.add(candidate.toLowerCase());
+  return candidate;
 }
 
 export function zipBlob(entries: ZipEntry[], level: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 = 6): Blob {
   const files: Record<string, Uint8Array | [Uint8Array, { level: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 }]> = {};
+  const used = new Set<string>();
   for (const entry of entries) {
-    const name = safeZipPath(entry.name);
-    if (!name) continue;
+    const safe = safeZipPath(entry.name);
+    if (!safe) continue;
+    const name = uniqueZipPath(safe, used);
     const data = typeof entry.data === 'string' ? strToU8(entry.data) : entry.data;
     files[name] = level === 0 ? [data, { level: 0 }] : data;
   }

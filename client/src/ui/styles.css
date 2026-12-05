@@ -1099,9 +1099,14 @@ select {
 }
 
 .pdf-images-drop:hover,
-.pdf-images-drop:focus-visible {
+.pdf-images-drop:focus-visible,
+.pdf-images-drop.is-dragging {
   border-color: var(--accent);
   background: var(--accent-soft);
+}
+
+.pdf-images-drop.is-dragging {
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 
 .pdf-images-drop-icon {

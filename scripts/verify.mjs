@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -39,6 +39,11 @@ run('production build', npm, ['run', 'build']);
 
 checkFile('dist/index.html', 'app shell');
 checkFile('dist/sw.js', 'service worker');
+const serviceWorker = readFileSync(join(root, 'dist/sw.js'), 'utf8');
+if (serviceWorker.includes('__TRANSMUTE_VERSION__')) {
+  console.error('[verify] service worker cache version was not stamped');
+  process.exit(1);
+}
 checkFile('dist/ffmpeg/ffmpeg-core.wasm.gz', 'ffmpeg core (gzip)');
 checkFile('dist/pdfjs/cmaps/UniJIS-UCS2-H.bcmap', 'PDF.js CMaps');
 checkFile('dist/pdfjs/standard_fonts/FoxitSerif.pfb', 'PDF.js standard fonts');

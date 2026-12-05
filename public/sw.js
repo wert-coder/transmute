@@ -1,5 +1,5 @@
 /* Transmute service worker — runtime caching, no file data ever cached. */
-const VERSION = 'transmute-v3';
+const VERSION = 'transmute-__TRANSMUTE_VERSION__';
 const SHELL = [
   './',
   './index.html',

@@ -3,6 +3,31 @@
 All notable changes to Transmute are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## 1.4.1 — 2026-12-05
+
+### Fixed
+
+- The PDF-to-images drop target now accepts a dropped PDF directly instead of sending it to
+  the general workbench.
+- Files dropped or pasted on the PDF tools or Help pages now open the workbench so the added
+  files are visible.
+- ZIP downloads keep duplicate filenames by numbering them instead of silently overwriting
+  one entry, and archive paths are safe on Windows, macOS and Linux.
+- PDF rendering and text extraction now release the PDF.js task and page resources when a
+  conversion fails.
+- Validation errors stay visible after a result, and password errors now point to the PDF
+  password field instead of the removed **More options** location.
+
+### Changed
+
+- The merge button no longer says "Merge 1 PDFs" while only one file is selected.
+- The service worker cache is versioned from the package release, so old hashed assets are
+  cleaned up instead of accumulating across updates.
+
+### Verified
+
+- 44 unit tests, production build and full browser E2E.
+
 ## 1.4.0 — 2026-12-04
 
 ### Changed

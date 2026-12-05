@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type DragEvent } from 'react';
 import { friendlyError } from '../convert/errors';
 import { baseName, bytesToBlob, downloadBlob, formatBytes, zipBlob } from '../convert/lib/files';
 import { renderPdfPages, type RenderedPage } from '../convert/lib/pdf';
@@ -23,6 +23,10 @@ function isPdf(file: File): boolean {
   return file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
 }
 
+function hasFiles(event: DragEvent<HTMLElement>): boolean {
+  return Array.from(event.dataTransfer.types).includes('Files');
+}
+
 export function PdfToImages() {
   const inputRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -33,6 +37,7 @@ export function PdfToImages() {
   const [dpi, setDpi] = useState('150');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState('');
   const [result, setResult] = useState<PdfImagesResult | null>(null);
@@ -60,15 +65,18 @@ export function PdfToImages() {
     if (!busy) inputRef.current?.click();
   };
 
-  const chooseFile = (files: FileList | null) => {
-    const next = files?.[0];
+  const chooseFile = (files: FileList | File[] | null) => {
+    const candidates = files ? Array.from(files) : [];
+    const next = candidates.find((candidate) => isPdf(candidate)) ?? candidates[0];
     if (!next) return;
     if (!isPdf(next)) {
+      setResult(null);
       setError('Choose a PDF file.');
       return;
     }
     const preflight = preflightMessage('pdf', next.size);
     if (preflight) {
+      setResult(null);
       setError(`${next.name}: ${preflight}`);
       return;
     }
@@ -197,16 +205,42 @@ export function PdfToImages() {
       {!file && (
         <>
           <div
-            className="pdf-images-drop"
+            className={`pdf-images-drop${dragging ? ' is-dragging' : ''}`}
             role="button"
             tabIndex={0}
             aria-label="Choose a PDF to turn into images"
+            data-drop-handled
             onClick={pickFile}
             onKeyDown={(event) => {
               if (event.key === 'Enter' || event.key === ' ') {
                 event.preventDefault();
                 pickFile();
               }
+            }}
+            onDragEnter={(event) => {
+              if (!hasFiles(event)) return;
+              event.preventDefault();
+              setDragging(true);
+            }}
+            onDragOver={(event) => {
+              if (!hasFiles(event)) return;
+              event.preventDefault();
+              event.dataTransfer.dropEffect = 'copy';
+              setDragging(true);
+            }}
+            onDragLeave={(event) => {
+              if (
+                event.relatedTarget instanceof Node &&
+                event.currentTarget.contains(event.relatedTarget)
+              ) {
+                return;
+              }
+              setDragging(false);
+            }}
+            onDrop={(event) => {
+              event.preventDefault();
+              setDragging(false);
+              chooseFile(event.dataTransfer.files);
             }}
           >
             <span className="pdf-images-drop-icon" aria-hidden="true">

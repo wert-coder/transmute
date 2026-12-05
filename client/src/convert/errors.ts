@@ -18,7 +18,7 @@ export function friendlyError(error: unknown): string {
   if (error instanceof Error) {
     const message = error.message || 'Conversion failed.';
     if (/password/i.test(message)) {
-      return 'This PDF needs a password. Add it under More options and try again.';
+      return 'This PDF needs a password. Enter it in the PDF password field and try again.';
     }
     if (/out of memory|allocation failed/i.test(message)) {
       return 'The browser ran out of memory. Try a smaller file or fewer pages.';
