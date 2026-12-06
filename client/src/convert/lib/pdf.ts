@@ -1,4 +1,4 @@
-import { assertNotAborted } from '../errors';
+import { assertNotAborted, ConversionError } from '../errors';
 
 let pdfjsPromise: Promise<typeof import('pdfjs-dist')> | null = null;
 
@@ -240,6 +240,29 @@ async function pdfLib() {
   return import('pdf-lib');
 }
 
+/**
+ * Load a PDF for editing with pdf-lib. Those tools cannot unlock encrypted
+ * documents, so turn pdf-lib's parser errors into guidance a user can act on.
+ */
+async function loadForEditing(file: Blob) {
+  const { PDFDocument } = await pdfLib();
+  try {
+    return await PDFDocument.load(new Uint8Array(await file.arrayBuffer()), {
+      updateMetadata: false,
+    });
+  } catch (error) {
+    const encrypted = error instanceof Error && /encrypt/i.test(error.message);
+    const name =
+      typeof File !== 'undefined' && file instanceof File ? `${file.name}: ` : '';
+    throw new ConversionError(
+      `${name}${encrypted ? 'This PDF is password-protected.' : 'This PDF could not be read.'}`,
+      encrypted
+        ? 'PDF tools cannot open encrypted PDFs. Remove the password first, then try again.'
+        : 'The file may be damaged or use unsupported PDF features.',
+    );
+  }
+}
+
 export interface PdfImageInput {
   bytes: Uint8Array;
   type: 'jpg' | 'png';
@@ -308,14 +331,7 @@ export async function mergePdfs(files: Blob[]): Promise<Uint8Array> {
   const { PDFDocument } = await pdfLib();
   const merged = await PDFDocument.create();
   for (const file of files) {
-    let source;
-    try {
-      source = await PDFDocument.load(new Uint8Array(await file.arrayBuffer()), {
-        updateMetadata: false,
-      });
-    } catch {
-      throw new Error('One of the PDFs could not be read. Password-protected PDFs cannot be merged here.');
-    }
+    const source = await loadForEditing(file);
     const pages = await merged.copyPages(source, source.getPageIndices());
     pages.forEach((page) => merged.addPage(page));
   }
@@ -324,9 +340,7 @@ export async function mergePdfs(files: Blob[]): Promise<Uint8Array> {
 
 export async function splitPdf(file: Blob, ranges: string): Promise<Array<{ name: string; bytes: Uint8Array }>> {
   const { PDFDocument } = await pdfLib();
-  const source = await PDFDocument.load(new Uint8Array(await file.arrayBuffer()), {
-    updateMetadata: false,
-  });
+  const source = await loadForEditing(file);
   const groups = ranges
     .split(',')
     .map((part) => part.trim())
@@ -347,10 +361,8 @@ export async function splitPdf(file: Blob, ranges: string): Promise<Array<{ name
 }
 
 export async function rotatePdf(file: Blob, angle: number, pagesSpec: string): Promise<Uint8Array> {
-  const { PDFDocument, degrees } = await pdfLib();
-  const doc = await PDFDocument.load(new Uint8Array(await file.arrayBuffer()), {
-    updateMetadata: false,
-  });
+  const { degrees } = await pdfLib();
+  const doc = await loadForEditing(file);
   const pages = parsePages(pagesSpec, doc.getPageCount());
   for (const number of pages) {
     const page = doc.getPage(number - 1);

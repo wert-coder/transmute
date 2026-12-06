@@ -23,6 +23,9 @@ export function friendlyError(error: unknown): string {
     if (/out of memory|allocation failed/i.test(message)) {
       return 'The browser ran out of memory. Try a smaller file or fewer pages.';
     }
+    if (/invalid pdf|no pdf header|failed to parse pdf/i.test(message)) {
+      return 'This file is not a valid PDF. It may be damaged or use unsupported features.';
+    }
     if (/wasm|webassembly/i.test(message)) {
       return 'The conversion engine could not start in this browser. Try Chrome, Edge or Brave.';
     }

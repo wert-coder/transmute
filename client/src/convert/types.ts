@@ -30,6 +30,8 @@ export interface OptionDef {
   group: string;
   type: 'select' | 'toggle' | 'number' | 'text';
   default: OptionValue;
+  /** Render text inputs as a masked password field. */
+  secret?: boolean;
   choices?: OptionChoice[];
   min?: number;
   max?: number;

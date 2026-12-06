@@ -66,6 +66,7 @@ export const OPTIONS: Record<string, OptionDef> = {
     label: 'PDF password',
     group: 'Documents',
     type: 'text',
+    secret: true,
     default: '',
     placeholder: 'Optional',
     help: 'Only for reading password-protected PDFs.',

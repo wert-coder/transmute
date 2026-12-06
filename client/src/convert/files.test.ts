@@ -26,6 +26,15 @@ describe('file naming', () => {
     expect(replaceExtension('no-extension', 'txt')).toBe('no-extension.txt');
   });
 
+  it('keeps extensions on long names and avoids Windows reserved names', () => {
+    const cleaned = sanitizeFilename(`${'a'.repeat(200)}.pdf`);
+    expect(cleaned).toHaveLength(160);
+    expect(cleaned.endsWith('.pdf')).toBe(true);
+    expect(sanitizeFilename('CON.pdf')).toBe('_CON.pdf');
+    expect(sanitizeFilename('lpt1')).toBe('_lpt1');
+    expect(sanitizeFilename('notes...')).toBe('notes');
+  });
+
   it('makes duplicate output names unique', () => {
     const used = new Set<string>();
     expect(uniqueFilename('photo.jpg', used)).toBe('photo.jpg');

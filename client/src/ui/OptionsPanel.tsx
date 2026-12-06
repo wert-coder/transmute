@@ -91,18 +91,27 @@ export function OptionsPanel({ options, values, disabled, onChange }: OptionsPan
                           max={option.max}
                           step={option.step}
                           placeholder={option.placeholder}
-                          onChange={(event) =>
-                            onChange(option.key, Math.max(0, Number(event.target.value) || 0))
-                          }
+                          onChange={(event) => {
+                            const parsed = Number(event.target.value);
+                            const next = Number.isFinite(parsed) ? parsed : option.min ?? 0;
+                            onChange(
+                              option.key,
+                              Math.min(
+                                option.max ?? Number.POSITIVE_INFINITY,
+                                Math.max(option.min ?? 0, next),
+                              ),
+                            );
+                          }}
                         />
                         {option.unit && <span className="number-unit">{option.unit}</span>}
                       </span>
                     ) : (
                       <input
                         id={id}
-                        type="text"
+                        type={option.secret ? 'password' : 'text'}
                         value={String(value)}
                         placeholder={option.placeholder}
+                        autoComplete={option.secret ? 'off' : undefined}
                         onChange={(event) => onChange(option.key, event.target.value)}
                       />
                     )}

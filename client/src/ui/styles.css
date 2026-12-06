@@ -714,6 +714,10 @@ select {
   margin: 14px 0 0;
 }
 
+main > .notices:first-child {
+  margin: 0 0 20px;
+}
+
 .notice {
   display: flex;
   align-items: flex-start;

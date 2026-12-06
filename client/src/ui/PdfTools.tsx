@@ -34,9 +34,11 @@ async function runTool(
 
 function PdfFileLabel({
   file,
+  disabled,
   onClear,
 }: {
   file: File;
+  disabled: boolean;
   onClear: () => void;
 }) {
   return (
@@ -48,6 +50,7 @@ function PdfFileLabel({
         type="button"
         className="icon-button tool-file-remove"
         onClick={onClear}
+        disabled={disabled}
         aria-label={`Remove ${file.name}`}
         title="Remove"
       >
@@ -239,6 +242,7 @@ export function PdfTools({
                 <li key={`${file.name}:${file.size}:${file.lastModified}`}>
                   <PdfFileLabel
                     file={file}
+                    disabled={mergeBusy}
                     onClear={() => setMergeFiles((previous) => previous.filter((entry) => entry !== file))}
                   />
                 </li>
@@ -311,6 +315,7 @@ export function PdfTools({
                 type="button"
                 className="icon-button tool-file-remove"
                 onClick={() => setSplitFile(null)}
+                disabled={splitBusy}
                 aria-label={`Remove ${splitFile.name}`}
                 title="Remove"
               >
@@ -390,6 +395,7 @@ export function PdfTools({
                 type="button"
                 className="icon-button tool-file-remove"
                 onClick={() => setRotateFile(null)}
+                disabled={rotateBusy}
                 aria-label={`Remove ${rotateFile.name}`}
                 title="Remove"
               >

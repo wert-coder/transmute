@@ -14,14 +14,24 @@ export function formatBytes(bytes: number): string {
   return `${value >= 10 ? Math.round(value) : value.toFixed(1)} ${units[index]}`;
 }
 
+const WINDOWS_RESERVED = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
+
 export function sanitizeFilename(name: string): string {
-  const base = name
+  let base = name
     .replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-')
     .replace(/\s+/g, ' ')
     .replace(/^\.+/, '')
+    .replace(/[. ]+$/, '')
     .trim();
-  const limited = base.slice(0, 160).trim();
-  return limited || 'file';
+  let extension = '';
+  const dot = base.lastIndexOf('.');
+  if (dot > 0 && base.length - dot <= 12) {
+    extension = base.slice(dot);
+    base = base.slice(0, dot);
+  }
+  if (WINDOWS_RESERVED.test(base)) base = `_${base}`;
+  const limited = base.slice(0, Math.max(1, 160 - extension.length)).trim();
+  return `${limited || 'file'}${extension}`;
 }
 
 export function baseName(name: string): string {

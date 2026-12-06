@@ -3,6 +3,28 @@
 All notable changes to Transmute are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## 1.4.2 — 2026-12-06
+
+### Fixed
+
+- Warnings and errors now appear on the PDF tools and Help pages instead of being hidden
+  inside the workbench.
+- The PDF password option is masked in the workbench, so protected-document passwords are no
+  longer shown as plain text.
+- Merge, split and rotate now explain password-protected or damaged PDFs in plain language
+  instead of exposing parser errors or pointing to a password field those tools do not have.
+- Invalid PDF data from other flows now gets a clear "not a valid PDF" message.
+- Very long filenames keep their extension instead of losing it at the 160-character limit,
+  trailing dots are removed, and Windows-reserved names are made safe for ZIP downloads.
+- Numeric options are clamped to their declared minimum and maximum.
+- PDF tool files can no longer be removed while an operation is running, so the action and
+  the visible file list stay in sync.
+
+### Verified
+
+- 47 unit tests, production build and full browser E2E, including notice visibility on Help
+  and password masking.
+
 ## 1.4.1 — 2026-12-05
 
 ### Fixed

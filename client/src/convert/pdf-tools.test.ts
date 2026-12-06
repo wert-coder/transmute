@@ -46,6 +46,15 @@ describe('PDF toolkit', () => {
     await expect(rotatePdf(source, 90, 'nope')).rejects.toThrow(/not a valid page selection/);
   });
 
+  it('reports unreadable PDFs without asking for a password', async () => {
+    const broken = new Blob([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], {
+      type: 'application/pdf',
+    });
+    await expect(mergePdfs([broken])).rejects.toThrow(/could not be read/i);
+    await expect(splitPdf(broken, '1')).rejects.toThrow(/could not be read/i);
+    await expect(rotatePdf(broken, 90, '')).rejects.toThrow(/could not be read/i);
+  });
+
   it('clamps page ranges before iterating', () => {
     expect(parsePages('1-999999999', 4)).toEqual([1, 2, 3, 4]);
     expect(parsePages('0-2', 4)).toEqual([1, 2]);

@@ -101,6 +101,10 @@ export function App() {
     }
   }, []);
 
+  const dismissNotice = useCallback((id: string) => {
+    setNotices((previous) => previous.filter((notice) => notice.id !== id));
+  }, []);
+
   const navigate = useCallback((next: View) => {
     setToolFocus(null);
     setView(next);
@@ -395,6 +399,10 @@ export function App() {
       />
 
       <main id="main">
+        {!(view === 'convert' && items.length > 0) && (
+          <Notices notices={notices} onDismiss={dismissNotice} />
+        )}
+
         {view === 'convert' && (
           <section className="converter" id="workbench">
             {items.length === 0 ? (
@@ -519,12 +527,7 @@ export function App() {
                   onPick={pickFiles}
                 />
 
-                <Notices
-                  notices={notices}
-                  onDismiss={(id) =>
-                    setNotices((previous) => previous.filter((notice) => notice.id !== id))
-                  }
-                />
+                <Notices notices={notices} onDismiss={dismissNotice} />
 
                 {items.length > 1 && commonTargets.length > 0 && (
                   <div className="format-bar">

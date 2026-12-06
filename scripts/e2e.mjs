@@ -121,6 +121,22 @@ try {
   assert.ok(formatCards >= 20, `expected a populated format matrix, found ${formatCards}`);
   console.log(`[e2e] help shows ${formatCards} source format cards`);
 
+  // A rejected file should explain itself even outside the workbench.
+  await page.evaluate(() => {
+    const dataTransfer = new DataTransfer();
+    dataTransfer.items.add(
+      new File(['notes'], 'notes.xyz', { type: 'application/octet-stream' }),
+    );
+    window.dispatchEvent(
+      new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }),
+    );
+  });
+  await page.getByText(/notes\.xyz: \.xyz is not a supported input/).waitFor();
+  await page.locator('#help').waitFor();
+  console.log('[e2e] unsupported drop shows a notice on Help');
+  await page.getByRole('button', { name: 'Dismiss message' }).click();
+  await page.getByText(/not a supported input/).waitFor({ state: 'detached' });
+
   // Dropping files outside the workbench should bring them into view.
   await page.evaluate((bytes) => {
     const dataTransfer = new DataTransfer();
@@ -228,6 +244,13 @@ try {
   await page.waitForFunction(() => document.querySelectorAll('.file-card').length === 3);
   const pdfCard = page.locator('.file-card').filter({ hasText: 'report.pdf' });
   await pdfCard.locator('select').selectOption('txt');
+  await page.locator('.options-panel summary').click();
+  assert.equal(
+    await page.locator('#option-pdfPassword').getAttribute('type'),
+    'password',
+    'the PDF password field should be masked',
+  );
+  await page.locator('.options-panel summary').click();
   await page.locator('.action-bar').getByRole('button', { name: /^Convert/ }).click();
   await page.waitForFunction(
     () => document.querySelectorAll('.file-card-done').length === 3,
