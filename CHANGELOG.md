@@ -3,6 +3,20 @@
 All notable changes to Transmute are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## 1.4.3 — 2026-12-06
+
+### Fixed
+
+- Cached pages and app-shell responses now stay alive until the service worker finishes
+  writing them, so freshly visited pages are available offline instead of being lost when the
+  worker goes idle.
+- Failed navigation responses are no longer stored as the app shell, preventing an error page
+  from being served offline.
+
+### Verified
+
+- 47 unit tests, production build and full browser E2E.
+
 ## 1.4.2 — 2026-12-06
 
 ### Fixed

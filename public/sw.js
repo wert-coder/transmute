@@ -43,8 +43,14 @@ self.addEventListener('fetch', (event) => {
       (async () => {
         try {
           const response = await fetch(request);
-          const cache = await caches.open(VERSION);
-          cache.put(new URL('./index.html', self.registration.scope), response.clone()).catch(() => {});
+          if (response.ok && response.type === 'basic') {
+            const cache = await caches.open(VERSION);
+            event.waitUntil(
+              cache
+                .put(new URL('./index.html', self.registration.scope), response.clone())
+                .catch(() => {}),
+            );
+          }
           return response;
         } catch {
           const cache = await caches.open(VERSION);
@@ -66,7 +72,7 @@ self.addEventListener('fetch', (event) => {
       try {
         const response = await fetch(request);
         if (response.ok && response.status === 200 && response.type === 'basic') {
-          cache.put(request, response.clone()).catch(() => {});
+          event.waitUntil(cache.put(request, response.clone()).catch(() => {}));
         }
         return response;
       } catch {
