@@ -130,7 +130,10 @@ export async function runFfmpeg(options: MediaRunOptions): Promise<Uint8Array> {
 
   try {
     const command = ['-hide_banner', '-i', options.inputName, ...options.args, options.outputName];
-    await Promise.race([ffmpeg.exec(command), abort]);
+    const code = await Promise.race([ffmpeg.exec(command), abort]);
+    if (code !== 0) {
+      throw new Error('This media file could not be converted.');
+    }
     const output = await ffmpeg.readFile(options.outputName);
     if (!(output instanceof Uint8Array) || !output.length) {
       throw new Error('The media engine produced an empty file.');
@@ -138,9 +141,27 @@ export async function runFfmpeg(options: MediaRunOptions): Promise<Uint8Array> {
     options.onProgress?.(1);
     return output;
   } catch (error) {
-    const tail = logLines.slice(-8).join(' | ');
-    const message = (error as Error).message || 'Media conversion failed.';
-    throw new Error(tail && !message.includes(tail) ? `${message} (${tail})` : message);
+    // A crashed or failed ffmpeg run can leave the worker unusable, so the
+    // next attempt starts from a fresh engine instead of failing every time.
+    resetEngine();
+    if (!(error instanceof DOMException && error.name === 'AbortError')) {
+      console.error('[ffmpeg] conversion failed', logLines.join('\n'), error);
+    }
+    const message =
+      error instanceof Error
+        ? error.message
+        : typeof error === 'string' && error
+          ? error
+          : 'Media conversion failed.';
+    const detail = logLines
+      .filter((line) =>
+        /error|invalid|unknown encoder|unsupported|not supported|unable|could not|no such file/i.test(
+          line,
+        ),
+      )
+      .slice(-1)[0]
+      ?.replace(/^input\.[a-z0-9]+:\s*/i, '');
+    throw new Error(detail && !message.includes(detail) ? `${message} ${detail}` : message);
   } finally {
     progressHandler = null;
     try {

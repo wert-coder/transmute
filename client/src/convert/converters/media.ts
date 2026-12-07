@@ -79,7 +79,7 @@ function heightFor(options: ConvertContext['options']): number | null {
   }
 }
 
-function videoArgs(
+export function videoArgs(
   target: string,
   options: ConvertContext['options'],
   fromGif: boolean,
@@ -87,8 +87,14 @@ function videoArgs(
   const { crf, label } = quality(options);
   const rate = bitrate(options);
   const height = heightFor(options);
-  const scale = height ? ['-vf', `scale=-2:${height}`] : [];
+  // H.264 and VP8 use 4:2:0 chroma, which needs even dimensions. Source
+  // video and GIFs are often odd-sized, so round up when no height is set.
+  const scale = [
+    '-vf',
+    height ? `scale=-2:${height}` : 'scale=ceil(iw/2)*2:ceil(ih/2)*2',
+  ];
   const noAudio = fromGif ? ['-an'] : [];
+  const audioCodec = fromGif ? [] : ['-c:a', 'aac', '-b:a', rate];
 
   if (target === 'gif') {
     const gifHeight = height || 480;
@@ -117,10 +123,7 @@ function videoArgs(
         crf,
         '-pix_fmt',
         'yuv420p',
-        '-c:a',
-        'aac',
-        '-b:a',
-        rate,
+        ...audioCodec,
         '-movflags',
         '+faststart',
       ],
@@ -133,15 +136,14 @@ function videoArgs(
         ...scale,
         ...noAudio,
         '-c:v',
-        'libvpx-vp9',
+        'libvpx',
         '-crf',
         crf,
         '-b:v',
         '0',
-        '-c:a',
-        'libopus',
-        '-b:a',
-        rate,
+        '-pix_fmt',
+        'yuv420p',
+        ...(fromGif ? [] : ['-c:a', 'libopus', '-b:a', rate]),
       ],
       label,
     };
@@ -155,10 +157,9 @@ function videoArgs(
         'mpeg4',
         '-q:v',
         '4',
-        '-c:a',
-        'libmp3lame',
-        '-b:a',
-        rate,
+        '-pix_fmt',
+        'yuv420p',
+        ...(fromGif ? [] : ['-c:a', 'libmp3lame', '-b:a', rate]),
       ],
       label,
     };

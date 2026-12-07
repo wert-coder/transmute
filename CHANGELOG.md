@@ -3,6 +3,33 @@
 All notable changes to Transmute are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## 1.4.4 — 2026-12-07
+
+### Fixed
+
+- Video conversion scales odd-sized sources to even dimensions, so GIFs and other clips with
+  odd widths or heights convert reliably to MP4, MOV, M4V, MKV, WebM and AVI.
+- WebM output uses the browser-safe VP8 encoder, and transparent sources are flattened for
+  WebM and AVI instead of failing when the encoder starts.
+- The media engine resets after a failed conversion, so one damaged file no longer breaks
+  later conversions in the same tab.
+- Media failures now explain damaged files, unsupported encoders and browser engine crashes
+  in plain language.
+- CSV input honours the chosen delimiter, with automatic detection by default. Previously the
+  option only affected CSV output.
+- Out-of-range page numbers in a mixed selection now produce a clear error instead of being
+  silently skipped.
+- Wrong PDF passwords now get a distinct message from missing passwords.
+- Leaving the PDF-to-images panel stops an in-progress render instead of running it to
+  completion in the background.
+- Result thumbnails only appear for image formats the browser can display, avoiding broken
+  previews for TIFF output.
+
+### Verified
+
+- 60 unit tests, production build, full browser E2E, media smoke test, and manual checks for
+  GIF-to-video conversion, CSV delimiters, password errors and cancellation.
+
 ## 1.4.3 — 2026-12-06
 
 ### Fixed

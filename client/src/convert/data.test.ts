@@ -4,6 +4,37 @@ import { buildXlsx } from './lib/tables';
 import { defaultOptions } from './options';
 
 describe('data converter', () => {
+  function csvContext(name: string, text: string, options = defaultOptions()) {
+    return {
+      file: new File([text], name, { type: 'text/csv' }),
+      from: 'csv',
+      to: 'json',
+      options,
+      onProgress: () => {},
+      signal: new AbortController().signal,
+      log: () => {},
+    };
+  }
+
+  it('auto-detects the input delimiter by default', async () => {
+    const context = csvContext('scores.csv', 'name;score\nAda;42\nGrace;47\n');
+    const result = await dataConverter.run(context);
+    expect(JSON.parse(await result.blob.text())).toEqual([
+      { name: 'Ada', score: '42' },
+      { name: 'Grace', score: '47' },
+    ]);
+  });
+
+  it('honors an explicitly chosen input delimiter', async () => {
+    const context = csvContext(
+      'scores.csv',
+      'name|score\nAda|42\n',
+      { ...defaultOptions(), delimiter: 'pipe' },
+    );
+    const result = await dataConverter.run(context);
+    expect(JSON.parse(await result.blob.text())).toEqual([{ name: 'Ada', score: '42' }]);
+  });
+
   it('escapes worksheet names in multi-sheet HTML and Markdown exports', async () => {
     const name = '<img src=x onerror=alert(1)>';
     const workbook = await buildXlsx([

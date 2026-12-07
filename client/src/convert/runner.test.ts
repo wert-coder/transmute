@@ -61,6 +61,6 @@ describe('page selection', () => {
   it('clamps out-of-range pages and rejects nonsense', () => {
     expect(parsePages('3-99', 4)).toEqual([3, 4]);
     expect(() => parsePages('nope', 4)).toThrow(/not a valid page selection/);
-    expect(() => parsePages('9', 4)).toThrow(/No pages matched/);
+    expect(() => parsePages('9', 4)).toThrow(/Page 9 is outside this PDF/);
   });
 });

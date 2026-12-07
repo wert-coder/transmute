@@ -60,6 +60,11 @@ export function parsePages(spec: string, total: number): number[] {
     }
     let start = single ? Number(single[1]) : range?.[1] ? Number(range[1]) : 1;
     let end = single ? start : range?.[2] ? Number(range[2]) : total;
+    if (single && (start < 1 || start > total)) {
+      throw new Error(
+        `Page ${start} is outside this PDF (which has ${total} page${total === 1 ? '' : 's'}).`,
+      );
+    }
     if (start > end) [start, end] = [end, start];
     // Clamp before iterating so an out-of-range request such as 1-999999999
     // cannot lock up the tab.

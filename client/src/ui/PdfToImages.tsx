@@ -55,6 +55,8 @@ export function PdfToImages() {
     return () => URL.revokeObjectURL(url);
   }, [firstPage]);
 
+  useEffect(() => () => abortRef.current?.abort(), []);
+
   const clearResult = () => {
     setResult(null);
     setError('');

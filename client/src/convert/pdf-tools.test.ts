@@ -61,5 +61,7 @@ describe('PDF toolkit', () => {
     expect(parsePages('3-1', 4)).toEqual([1, 2, 3]);
     expect(parsePages('2-', 4)).toEqual([2, 3, 4]);
     expect(() => parsePages('9-12', 4)).toThrow(/No pages matched/);
+    expect(() => parsePages('1,999', 4)).toThrow(/Page 999 is outside this PDF/);
+    expect(() => parsePages('0', 4)).toThrow(/Page 0 is outside this PDF/);
   });
 });

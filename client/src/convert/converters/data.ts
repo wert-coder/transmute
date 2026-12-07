@@ -71,7 +71,13 @@ export const dataConverter = {
       const text = await readTextSmart(file);
       if (signal.aborted) throw new DOMException('Cancelled', 'AbortError');
       if (from === 'csv' || from === 'tsv') {
-        const delimiter = from === 'tsv' ? TAB : detectDelimiter(text);
+        const chosen = stringOption(options, 'delimiter');
+        const delimiter =
+          from === 'tsv'
+            ? TAB
+            : chosen && chosen !== 'auto'
+              ? delimiterChar(chosen)
+              : detectDelimiter(text);
         const rows = parseCsv(text, delimiter);
         if (!rows.length) throw new Error('This file contains no rows.');
         tables = [{ name: 'Sheet1', rows }];

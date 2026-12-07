@@ -138,13 +138,15 @@ export const OPTIONS: Record<string, OptionDef> = {
     label: 'CSV delimiter',
     group: 'Data',
     type: 'select',
-    default: 'comma',
+    default: 'auto',
     choices: [
+      { value: 'auto', label: 'Detect automatically' },
       { value: 'comma', label: 'Comma' },
       { value: 'semicolon', label: 'Semicolon' },
       { value: 'tab', label: 'Tab' },
       { value: 'pipe', label: 'Pipe' },
     ],
+    help: 'Used when reading and writing CSV. Auto detects the input separator and writes commas.',
   },
   headerRow: {
     key: 'headerRow',

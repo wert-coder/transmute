@@ -3,7 +3,7 @@ import { CATEGORIES, categoryFor, formatLabel } from '../convert/formats';
 import { targetsFor } from '../convert/registry';
 import { formatBytes } from '../convert/lib/files';
 import type { WorkItem } from './model';
-import { groupedTargets } from './format';
+import { groupedTargets, canPreviewImage } from './format';
 import { Icon, Spinner } from './Icon';
 
 interface FileCardProps {
@@ -53,7 +53,9 @@ export function FileCard({
 }: FileCardProps) {
   const category = categoryFor(item.from);
   const groups = groupedTargets(targetsFor(item.from));
-  const isImageResult = Boolean(item.result?.blob.type.startsWith('image/'));
+  const isImageResult = Boolean(
+    item.result && canPreviewImage(item.result.blob.type),
+  );
   const notes = item.notes ?? [];
   const locked = busy && (item.status === 'working' || item.status === 'queued');
   const status = statusLabel(item);

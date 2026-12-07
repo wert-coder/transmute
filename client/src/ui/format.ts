@@ -91,6 +91,20 @@ export function groupedTargets(edges: Edge[]): Array<{ category: Category; edges
     }));
 }
 
+export function canPreviewImage(mime: string): boolean {
+  return [
+    'image/png',
+    'image/jpeg',
+    'image/webp',
+    'image/avif',
+    'image/gif',
+    'image/bmp',
+    'image/x-icon',
+    'image/vnd.microsoft.icon',
+    'image/svg+xml',
+  ].includes(mime);
+}
+
 export function durationLabel(ms?: number): string {
   if (!ms) return '';
   if (ms < 1000) return `${Math.round(ms)} ms`;
