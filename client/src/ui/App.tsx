@@ -37,11 +37,9 @@ const HOME_PDF_TOOLS: Array<{ id: PdfTool; icon: string; title: string; copy: st
   { id: 'rotate', icon: 'refresh', title: 'Rotate PDF', copy: 'Turn pages the right way' },
 ];
 
-function retarget(item: WorkItem, target: string): WorkItem {
-  if (item.target === target) return item;
+function asPending(item: WorkItem): WorkItem {
   return {
     ...item,
-    target,
     status: 'ready',
     progress: 0,
     result: undefined,
@@ -51,6 +49,11 @@ function retarget(item: WorkItem, target: string): WorkItem {
     durationMs: undefined,
     startedAt: undefined,
   };
+}
+
+function retarget(item: WorkItem, target: string): WorkItem {
+  if (item.target === target) return item;
+  return { ...asPending(item), target };
 }
 
 function initialView(): View {
@@ -328,6 +331,13 @@ export function App() {
     void startRun(pendingItems);
   }, [pendingItems, startRun]);
 
+  const convertAgain = useCallback(() => {
+    if (isRunning || !items.length) return;
+    const queue = items.map(asPending);
+    setItems(queue);
+    void startRun(queue);
+  }, [isRunning, items, startRun]);
+
   const retryItem = useCallback(
     (id: string) => {
       const item = items.find((entry) => entry.id === id);
@@ -581,28 +591,26 @@ export function App() {
                     <Icon name="lock" size={13} />
                     Files stay in this tab until you close it.
                   </p>
-                  {!allDone && (
-                    <div className="queue-foot-actions">
-                      {doneItems.length > 0 && (
-                        <button
-                          type="button"
-                          className="text-button"
-                          onClick={clearFinished}
-                          disabled={isRunning}
-                        >
-                          Remove converted
-                        </button>
-                      )}
+                  <div className="queue-foot-actions">
+                    {!allDone && doneItems.length > 0 && (
                       <button
                         type="button"
                         className="text-button"
-                        onClick={clearAll}
+                        onClick={clearFinished}
                         disabled={isRunning}
                       >
-                        Remove all
+                        Remove converted
                       </button>
-                    </div>
-                  )}
+                    )}
+                    <button
+                      type="button"
+                      className="text-button"
+                      onClick={clearAll}
+                      disabled={isRunning}
+                    >
+                      {allDone ? 'Start over' : 'Remove all'}
+                    </button>
+                  </div>
                 </div>
 
                 <div className="action-bar" role="region" aria-label="Conversion actions">
@@ -670,9 +678,10 @@ export function App() {
                           <button
                             type="button"
                             className="button button-secondary"
-                            onClick={clearAll}
+                            onClick={convertAgain}
                           >
-                            Start over
+                            <Icon name="refresh" size={15} />
+                            Convert again
                           </button>
                           <button
                             type="button"

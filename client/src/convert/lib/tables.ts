@@ -163,11 +163,16 @@ export async function parseJson(text: string): Promise<unknown> {
 
 export async function parseYaml(text: string): Promise<unknown> {
   const yaml = await import('js-yaml');
+  let value: unknown;
   try {
-    return yaml.load(text);
+    value = yaml.load(text);
   } catch (error) {
     throw new Error(`This is not valid YAML: ${(error as Error).message.split(NL)[0]}`);
   }
+  if (value === undefined) {
+    throw new Error('This YAML file is empty. Add at least one value or document.');
+  }
+  return value;
 }
 
 export async function parseXml(text: string): Promise<unknown> {

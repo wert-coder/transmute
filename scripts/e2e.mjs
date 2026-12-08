@@ -269,6 +269,24 @@ try {
   assert.match(extracted, /Transmute PDF fixture/);
   console.log('[e2e] PDF.js extracted selectable text from report.pdf');
 
+  // Changing an option after the batch finishes must still offer a way to apply it.
+  await page.locator('.options-panel summary').click();
+  await page.locator('#option-pages').fill('1');
+  await page.locator('.options-panel summary').click();
+  await page.getByRole('button', { name: 'Convert again' }).click();
+  await page.waitForFunction(
+    () =>
+      document.querySelectorAll('.file-card-done').length === 3 &&
+      [...document.querySelectorAll('.file-card')].some(
+        (card) =>
+          card.textContent?.includes('report.txt') &&
+          card.textContent?.includes('Extracted 1 page'),
+      ),
+    null,
+    { timeout: 60_000 },
+  );
+  console.log('[e2e] converted the batch again with updated options');
+
   // PDF toolkit: merge, split and rotate in the browser.
   await page.getByRole('button', { name: 'PDF tools', exact: true }).click();
   await page.locator('#tools').waitFor();

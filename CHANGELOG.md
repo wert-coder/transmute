@@ -3,6 +3,25 @@
 All notable changes to Transmute are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## 1.4.5 — 2026-12-08
+
+### Changed
+
+- A finished batch now offers **Convert again**, which re-runs every file with the current
+  options. Changing image quality, page ranges or media settings no longer requires removing
+  and re-adding files; **Start over** remains available in the queue footer.
+- The README release table now lists every 1.4.x release instead of stopping at 1.3.0.
+
+### Fixed
+
+- Empty YAML documents now produce a clear "YAML file is empty" error instead of a successful
+  `.json` file containing the text `undefined`.
+
+### Verified
+
+- 61 unit tests, production build, full browser E2E including a second run with updated page
+  ranges, media smoke test, and live checks on both hosts.
+
 ## 1.4.4 — 2026-12-07
 
 ### Fixed

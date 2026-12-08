@@ -172,11 +172,17 @@ DOCX/EPUB writers. More detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) a
 
 ## Releases
 
-Current release: **v1.3.0** (3 December 2026)
+Current release: **v1.4.5** (8 December 2026)
 
 | Version | Date | Highlights |
 | --- | --- | --- |
-| **v1.3.0** | 2026-12-03 | Full UI/UX revamp: shared grid, new home hero, help layout and responsive polish |
+| **v1.4.5** | 2026-12-08 | Re-run a finished batch with changed options; reject empty YAML instead of writing invalid JSON |
+| v1.4.4 | 2026-12-07 | Reliable odd-sized video, GIF-to-video, CSV input delimiters and clearer PDF errors |
+| v1.4.3 | 2026-12-06 | Offline cache stays consistent while the service worker stores responses |
+| v1.4.2 | 2026-12-06 | Notices on every page, masked PDF passwords, safer filenames and option limits |
+| v1.4.1 | 2026-12-05 | Direct PDF drop, workbench routing, unique ZIP entries and PDF resource cleanup |
+| v1.4.0 | 2026-12-04 | Focused PDF workspace, visible settings, result preview and responsive polish |
+| v1.3.0 | 2026-12-03 | Full UI/UX revamp: shared grid, new home hero, help layout and responsive polish |
 | v1.2.3 | 2026-12-03 | WebVTT short timestamps, duplicate headers and PDF tool limits |
 | v1.2.2 | 2026-12-03 | Escaped spreadsheet headings and added HEIC/TIFF pixel guards |
 | v1.2.1 | 2026-12-02 | PDF range hardening, PDF.js 6.2.108 and SheetJS 0.20.3 security updates |

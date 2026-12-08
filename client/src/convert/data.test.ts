@@ -35,6 +35,20 @@ describe('data converter', () => {
     expect(JSON.parse(await result.blob.text())).toEqual([{ name: 'Ada', score: '42' }]);
   });
 
+  it('rejects an empty YAML document instead of writing invalid JSON', async () => {
+    const context = {
+      file: new File([''], 'empty.yaml', { type: 'application/yaml' }),
+      from: 'yaml',
+      to: 'json',
+      options: defaultOptions(),
+      onProgress: () => {},
+      signal: new AbortController().signal,
+      log: () => {},
+    };
+
+    await expect(dataConverter.run(context)).rejects.toThrow(/YAML file is empty/i);
+  });
+
   it('escapes worksheet names in multi-sheet HTML and Markdown exports', async () => {
     const name = '<img src=x onerror=alert(1)>';
     const workbook = await buildXlsx([
