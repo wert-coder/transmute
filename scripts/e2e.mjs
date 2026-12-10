@@ -193,6 +193,16 @@ try {
   console.log(
     `[e2e] PDF to JPG produced ${imagesZip.suggestedFilename()} (${statSync(imagesZipPath).size} bytes)`,
   );
+
+  // Settings can be adjusted after a conversion without re-selecting the PDF.
+  await page.getByRole('button', { name: 'Change settings' }).click();
+  await page.waitForFunction(
+    () => document.querySelector('.pdf-images-file strong')?.textContent === 'pages.pdf',
+  );
+  await page.locator('.pdf-images-fields input[type=text]').fill('1');
+  await page.getByRole('button', { name: 'Convert to JPG' }).click();
+  await page.getByText('1 JPG image ready').waitFor({ timeout: 60_000 });
+  console.log('[e2e] changed PDF settings without re-selecting the file');
   await page.getByRole('button', { name: 'Start over' }).click();
 
   await page.getByRole('button', { name: 'Merge PDFs' }).click();
@@ -334,6 +344,24 @@ try {
   assert.equal(readFileSync(rotatedPath).subarray(0, 4).toString(), '%PDF');
 
   await page.screenshot({ path: join(root, 'test-results/e2e-pdf.png'), fullPage: true });
+
+  // The worker must cache the entry bundles, not just index.html, so clearing
+  // the browser's ordinary HTTP cache cannot turn an offline reload blank.
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) {
+      await new Promise((resolve) =>
+        navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }),
+      );
+    }
+  });
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('Network.clearBrowserCache');
+  await context.setOffline(true);
+  await page.reload({ waitUntil: 'domcontentloaded', timeout: 30_000 });
+  await page.getByRole('heading', { name: 'PDF tools' }).waitFor({ timeout: 15_000 });
+  console.log('[e2e] offline reload served the full app shell');
+  await context.setOffline(false);
 
   assert.equal(pageErrors.length, 0, 'the page threw an uncaught error');
   console.log(

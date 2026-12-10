@@ -317,14 +317,20 @@ export function App() {
       setIsRunning(true);
       setCancelling(false);
       setBatch({ done: 0, total: queue.length });
+      const queued = new Set(queue.map((item) => item.id));
+      const reserved = items.flatMap((item) =>
+        item.status === 'done' && item.result && !queued.has(item.id)
+          ? [item.result.filename]
+          : [],
+      );
       try {
-        await runner.run(queue, options);
+        await runner.run(queue, options, reserved);
       } finally {
         setIsRunning(false);
         setCancelling(false);
       }
     },
-    [isRunning, options, runner],
+    [isRunning, items, options, runner],
   );
 
   const convertAll = useCallback(() => {

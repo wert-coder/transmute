@@ -57,8 +57,9 @@ images, documents, spreadsheets, ebooks, subtitles, audio and video.
   Other formats and the PDF toolkit live in the utility rail.
 - **Polished, responsive layout.** One shared grid from small phones to desktop, reviewed
   in light and dark mode with consistent focus states and accessible secondary text.
-- **Installable PWA.** Offline app shell, light-first design with an optional dark theme,
-  keyboard support and layouts down to small phones.
+- **Installable PWA.** The service worker precaches the app shell and entry bundles, so an
+  offline reload works even after the browser HTTP cache is cleared. Light-first design with an
+  optional dark theme, keyboard support and layouts down to small phones.
 
 ## Supported conversions
 
@@ -172,11 +173,12 @@ DOCX/EPUB writers. More detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) a
 
 ## Releases
 
-Current release: **v1.4.5** (8 December 2026)
+Current release: **v1.4.6** (10 December 2026)
 
 | Version | Date | Highlights |
 | --- | --- | --- |
-| **v1.4.5** | 2026-12-08 | Re-run a finished batch with changed options; reject empty YAML instead of writing invalid JSON |
+| **v1.4.6** | 2026-12-10 | Offline reloads survive a cleared HTTP cache; keep the PDF while changing settings; unique batch names and better EPUB data URLs |
+| v1.4.5 | 2026-12-08 | Re-run a finished batch with changed options; reject empty YAML instead of writing invalid JSON |
 | v1.4.4 | 2026-12-07 | Reliable odd-sized video, GIF-to-video, CSV input delimiters and clearer PDF errors |
 | v1.4.3 | 2026-12-06 | Offline cache stays consistent while the service worker stores responses |
 | v1.4.2 | 2026-12-06 | Notices on every page, masked PDF passwords, safer filenames and option limits |

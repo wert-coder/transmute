@@ -3,6 +3,28 @@
 All notable changes to Transmute are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## 1.4.6 — 2026-12-10
+
+### Changed
+
+- The PDF-to-images result now offers **Change settings**, which keeps the selected PDF and
+  returns to the options without starting over.
+
+### Fixed
+
+- Offline reloads now work even after the browser's ordinary HTTP cache has been cleared. The
+  service worker precaches the hashed entry JavaScript and CSS during install, not just the
+  HTML shell.
+- Batch conversions reserve result names from earlier finished batches, so adding another
+  same-named file or retrying one item no longer produces duplicate output filenames.
+- EPUB output now reads data URLs with `charset` parameters and base64 payloads correctly, and
+  names inline images from their media type (`image/svg+xml` becomes `.svg`, not `.svg+xml`).
+
+### Verified
+
+- 63 unit tests, production build, full browser E2E including settings changes and an offline
+  reload with the HTTP cache cleared, media smoke test, and live checks on both hosts.
+
 ## 1.4.5 — 2026-12-08
 
 ### Changed

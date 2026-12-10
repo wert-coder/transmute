@@ -26,17 +26,24 @@ export class ConversionRunner {
     return this.running;
   }
 
-  async run(items: ConversionItem[], options: OptionValues): Promise<void> {
+  async run(
+    items: ConversionItem[],
+    options: OptionValues,
+    reservedNames: Iterable<string> = [],
+  ): Promise<void> {
     if (this.running) return;
     this.running = true;
     this.cancelled = false;
     const usedNames = new Set<string>();
+    for (const name of reservedNames) {
+      if (name) usedNames.add(name);
+    }
     let completed = 0;
 
     try {
       for (const item of items) {
         if (item.status === 'done') {
-          usedNames.add(item.result?.filename || '');
+          if (item.result?.filename) usedNames.add(item.result.filename);
           completed += 1;
           continue;
         }

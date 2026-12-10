@@ -39,6 +39,14 @@ describe('conversion runner', () => {
     expect(updates.at(-1)).toBe('data.csv:done');
   });
 
+  it('avoids names already used by results outside the queue', async () => {
+    const runner = new ConversionRunner({ onUpdate: () => {} });
+    const item = csvItem('data.csv');
+    await runner.run([item], defaultOptions(), ['data.json']);
+    expect(item.status).toBe('done');
+    expect(item.result?.filename).toBe('data (2).json');
+  });
+
   it('reports unsupported pairs without throwing', async () => {
     const runner = new ConversionRunner({ onUpdate: () => {} });
     const item = csvItem('data.csv', 'mp4');

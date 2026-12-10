@@ -44,6 +44,28 @@ if (serviceWorker.includes('__TRANSMUTE_VERSION__')) {
   console.error('[verify] service worker cache version was not stamped');
   process.exit(1);
 }
+if (serviceWorker.includes('__TRANSMUTE_ASSETS__')) {
+  console.error('[verify] service worker precache list was not stamped');
+  process.exit(1);
+}
+const builtHtml = readFileSync(join(root, 'dist/index.html'), 'utf8');
+const entryAssets = [
+  ...new Set(
+    [...builtHtml.matchAll(/(?:src|href)="([^"]+)"/g)]
+      .map((match) => match[1])
+      .filter((url) => url.includes('/assets/')),
+  ),
+];
+const missingAssets = entryAssets.filter((url) => !serviceWorker.includes(url));
+if (!entryAssets.length || missingAssets.length) {
+  console.error(
+    `[verify] service worker does not precache every entry asset${
+      missingAssets.length ? `: ${missingAssets.join(', ')}` : ''
+    }`,
+  );
+  process.exit(1);
+}
+console.log(`[verify] service worker precaches ${entryAssets.length} entry assets`);
 checkFile('dist/ffmpeg/ffmpeg-core.wasm.gz', 'ffmpeg core (gzip)');
 checkFile('dist/pdfjs/cmaps/UniJIS-UCS2-H.bcmap', 'PDF.js CMaps');
 checkFile('dist/pdfjs/standard_fonts/FoxitSerif.pfb', 'PDF.js standard fonts');

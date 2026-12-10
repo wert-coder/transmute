@@ -95,4 +95,21 @@ describe('EPUB writer and reader', () => {
     expect(read.html).toContain('Local-first');
     expect(read.notes.join(' ')).toMatch(/1 chapter/);
   });
+
+  it('embeds charset and base64 SVG images with the right extension', async () => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"></svg>';
+    const encoded = Buffer.from(svg).toString('base64');
+    const blob = await buildEpub(
+      `<p>Two icons</p><img src="data:image/svg+xml;charset=utf-8;base64,${encoded}" alt="one"><img src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}" alt="two">`,
+      { title: 'Icons' },
+    );
+    const files = unzipSync(new Uint8Array(await blob.arrayBuffer()));
+    expect(text(files['OEBPS/images/image-1.svg'])).toContain('<svg');
+    expect(text(files['OEBPS/images/image-2.svg'])).toContain('<svg');
+    const opf = text(files['OEBPS/content.opf']);
+    expect(opf).toContain('media-type="image/svg+xml"');
+    const chapter = text(files['OEBPS/chapter.xhtml']);
+    expect(chapter).toContain('src="images/image-1.svg"');
+    expect(chapter).toContain('src="images/image-2.svg"');
+  });
 });

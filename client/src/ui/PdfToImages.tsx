@@ -145,6 +145,12 @@ export function PdfToImages() {
     abortRef.current?.abort();
   };
 
+  const changeSettings = () => {
+    setResult(null);
+    setError('');
+    setProgress(0);
+  };
+
   const startOver = () => {
     abortRef.current?.abort();
     setFile(null);
@@ -433,6 +439,13 @@ export function PdfToImages() {
                 {pageCount === 1 ? 'ready to download' : 'ZIP download'}
               </span>
               <div className="pdf-images-result-actions">
+                <button
+                  type="button"
+                  className="button button-secondary"
+                  onClick={changeSettings}
+                >
+                  Change settings
+                </button>
                 <button type="button" className="button button-secondary" onClick={startOver}>
                   Start over
                 </button>

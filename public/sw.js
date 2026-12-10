@@ -1,5 +1,9 @@
 /* Transmute service worker — runtime caching, no file data ever cached. */
 const VERSION = 'transmute-__TRANSMUTE_VERSION__';
+/* The build replaces this marker with the hashed entry JavaScript and CSS from
+   index.html. Precache them during install so the app still boots offline when
+   the browser's ordinary HTTP cache has been evicted or cleared. */
+const ASSETS = __TRANSMUTE_ASSETS__;
 const SHELL = [
   './',
   './index.html',
@@ -7,6 +11,7 @@ const SHELL = [
   './manifest.webmanifest',
   './icon.svg',
   './icon-maskable.svg',
+  ...ASSETS,
 ];
 
 self.addEventListener('install', (event) => {

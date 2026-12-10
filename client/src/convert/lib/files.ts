@@ -125,14 +125,15 @@ export function blobToDataUrl(blob: Blob): Promise<string> {
 }
 
 export function dataUrlToBytes(dataUrl: string): { bytes: Uint8Array; mime: string } | null {
-  const match = /^data:([^;,]+)?(;base64)?,(.*)$/s.exec(dataUrl);
+  const match = /^data:([^,]*),(.*)$/s.exec(dataUrl);
   if (!match) return null;
-  const mime = match[1] || 'application/octet-stream';
-  const isBase64 = Boolean(match[2]);
-  const data = match[3];
+  const parameters = match[1].split(';');
+  const mime = (parameters.shift() || '').trim() || 'application/octet-stream';
+  const isBase64 = parameters.some((parameter) => parameter.trim().toLowerCase() === 'base64');
+  const data = match[2];
   try {
     if (isBase64) {
-      const binary = atob(data);
+      const binary = atob(data.replace(/\s+/g, ''));
       const bytes = new Uint8Array(binary.length);
       for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
       return { bytes, mime };

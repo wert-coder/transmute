@@ -1,5 +1,5 @@
 import { strToU8, unzipSync, zipSync } from 'fflate';
-import { bytesToDataUrl, dataUrlToBytes, decodeText, mimeForExt } from './files';
+import { bytesToDataUrl, dataUrlToBytes, decodeText, extForMime, mimeForExt } from './files';
 
 function escapeXml(value: string): string {
   return value
@@ -153,7 +153,8 @@ export async function buildEpub(html: string, options: EpubBuildOptions = {}): P
     if (!src.startsWith('data:')) return;
     const parsed = dataUrlToBytes(src);
     if (!parsed) return;
-    const ext = parsed.mime.split('/')[1]?.replace('jpeg', 'jpg') || 'png';
+    const subtype = parsed.mime.split('/')[1]?.replace(/\+.*$/, '').replace('jpeg', 'jpg');
+    const ext = extForMime(parsed.mime) || subtype?.replace(/[^a-z0-9]/gi, '') || 'png';
     imageIndex += 1;
     const name = `images/image-${imageIndex}.${ext}`;
     imageFiles[name] = parsed.bytes;
