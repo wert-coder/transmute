@@ -56,6 +56,24 @@ async function waitForServer() {
   throw new Error('Preview server did not start in time.');
 }
 
+async function stopServer() {
+  if (server.exitCode !== null) return;
+  await new Promise((resolve) => {
+    server.once('exit', resolve);
+    server.kill('SIGTERM');
+  });
+  const deadline = Date.now() + 5_000;
+  while (Date.now() < deadline) {
+    try {
+      await fetch(base);
+    } catch {
+      return;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  throw new Error('Preview server did not stop in time.');
+}
+
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Zl9sAAAAASUVORK5CYII=',
   'base64',
@@ -345,23 +363,38 @@ try {
 
   await page.screenshot({ path: join(root, 'test-results/e2e-pdf.png'), fullPage: true });
 
-  // The worker must cache the entry bundles, not just index.html, so clearing
-  // the browser's ordinary HTTP cache cannot turn an offline reload blank.
-  await page.evaluate(async () => {
+  // The worker must cache the entry bundles, not just index.html, so losing
+  // the HTTP cache cannot turn an offline reload blank. Verify the cache
+  // contents directly, then stop the server and reload with no network.
+  const offlineCache = await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
     if (!navigator.serviceWorker.controller) {
       await new Promise((resolve) =>
         navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }),
       );
     }
+    const name = (await caches.keys()).find((key) => key.startsWith('transmute-'));
+    if (!name) return { name: null, cached: [], entry: [] };
+    const cache = await caches.open(name);
+    const cached = (await cache.keys()).map((request) => new URL(request.url).pathname);
+    const entry = [...document.querySelectorAll('script[src], link[href]')]
+      .map((element) => new URL(element.src || element.href).pathname)
+      .filter((path) => path.includes('/assets/'));
+    return { name, cached, entry };
   });
+  assert.ok(offlineCache.name, 'the service worker cache is missing');
+  assert.ok(offlineCache.entry.length, 'the page lists no entry assets');
+  const uncached = offlineCache.entry.filter((path) => !offlineCache.cached.includes(path));
+  assert.deepEqual(uncached, [], `entry assets are missing from the offline cache: ${uncached}`);
+
   const cdp = await context.newCDPSession(page);
   await cdp.send('Network.clearBrowserCache');
-  await context.setOffline(true);
+  await stopServer();
   await page.reload({ waitUntil: 'domcontentloaded', timeout: 30_000 });
   await page.getByRole('heading', { name: 'PDF tools' }).waitFor({ timeout: 15_000 });
-  console.log('[e2e] offline reload served the full app shell');
-  await context.setOffline(false);
+  console.log(
+    `[e2e] offline reload served the app shell with ${offlineCache.entry.length} cached entry assets`,
+  );
 
   assert.equal(pageErrors.length, 0, 'the page threw an uncaught error');
   console.log(
