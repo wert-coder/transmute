@@ -23,7 +23,7 @@ const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Zl9sAAAAASUVORK5CYII=',
   'base64',
 );
-const CSV = Buffer.from('name,score\nAda,42\nGrace,47\nLinus,48\n', 'utf8');
+const CSV = Buffer.from('name,score\nalpha,42\nbeta,47\ngamma,48\n', 'utf8');
 
 async function makePdf(label, pages = 2) {
   const { PDFDocument } = await import('pdf-lib');

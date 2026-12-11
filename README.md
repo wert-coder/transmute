@@ -111,10 +111,11 @@ npm start            # static server on http://127.0.0.1:4173
 | --- | --- |
 | `npm run typecheck` | TypeScript check |
 | `npm test` | Vitest unit tests |
+| `npm run test:pii` | Scan tracked files and Git identities for personal data |
 | `npm run test:e2e` | Playwright E2E against a production build |
 | `npm run test:media` | First-use ffmpeg.wasm audio conversion |
 | `npm run test:live` | Smoke-test a deployed site (`E2E_BASE_URL` to override) |
-| `npm run verify` | Typecheck, tests, build and asset-limit checks |
+| `npm run verify` | PII scan, typecheck, tests, build and asset-limit checks |
 | `npm run docs:matrix` | Regenerate `docs/MATRIX.md` from the registry |
 | `npm run deploy:cf` | Build and deploy to Cloudflare Pages |
 
@@ -173,11 +174,12 @@ DOCX/EPUB writers. More detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) a
 
 ## Releases
 
-Current release: **v1.4.6** (10 December 2026)
+Current release: **v1.4.7** (11 December 2026)
 
 | Version | Date | Highlights |
 | --- | --- | --- |
-| **v1.4.6** | 2026-12-10 | Offline reloads survive a cleared HTTP cache; keep the PDF while changing settings; unique batch names and better EPUB data URLs |
+| **v1.4.7** | 2026-12-11 | Neutral test fixtures and a tracked-file PII scan in `npm run verify` |
+| v1.4.6 | 2026-12-10 | Offline reloads survive a cleared HTTP cache; keep the PDF while changing settings; unique batch names and better EPUB data URLs |
 | v1.4.5 | 2026-12-08 | Re-run a finished batch with changed options; reject empty YAML instead of writing invalid JSON |
 | v1.4.4 | 2026-12-07 | Reliable odd-sized video, GIF-to-video, CSV input delimiters and clearer PDF errors |
 | v1.4.3 | 2026-12-06 | Offline cache stays consistent while the service worker stores responses |

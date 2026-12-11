@@ -33,6 +33,7 @@ function checkFile(path, label) {
   console.log(`[verify] ${label}: ${(size / 1024 / 1024).toFixed(2)} MB`);
 }
 
+run('PII scan', process.execPath, ['scripts/pii-check.mjs']);
 run('typecheck', npm, ['exec', '--', 'tsc', '--noEmit']);
 run('unit tests', npm, ['test']);
 run('production build', npm, ['run', 'build']);

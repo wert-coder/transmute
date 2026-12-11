@@ -7,7 +7,7 @@ import { parsePages } from './lib/pdf';
 function csvItem(name: string, target = 'json'): ConversionItem {
   return {
     id: name,
-    file: new File(['name,score\nAda,42\nGrace,47\n'], name, { type: 'text/csv' }),
+    file: new File(['name,score\nalpha,42\nbeta,47\n'], name, { type: 'text/csv' }),
     from: 'csv',
     target,
     status: 'ready',
@@ -30,7 +30,7 @@ describe('conversion runner', () => {
     expect(items.map((item) => item.status)).toEqual(['done', 'done']);
     expect(items[0].result?.filename).toBe('data.json');
     expect(items[1].result?.filename).toBe('data (2).json');
-    expect(await items[0].result?.blob.text()).toContain('"Ada"');
+    expect(await items[0].result?.blob.text()).toContain('"alpha"');
     expect(progress).toEqual([
       [1, 2],
       [2, 2],

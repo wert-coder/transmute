@@ -1,6 +1,6 @@
 {
   "name": "transmute",
-  "version": "1.4.6",
+  "version": "1.4.7",
   "private": true,
   "type": "module",
   "description": "A private, browser-only file converter with a PDF-to-images-first flow. Files never leave your device.",
@@ -44,7 +44,8 @@
     "verify": "node scripts/verify.mjs",
     "deploy:cf": "npm run build && wrangler pages deploy dist --project-name transmute-app --branch main --commit-dirty=true",
     "docs:matrix": "WRITE_MATRIX=1 vitest run scripts/generate-matrix.test.ts",
-    "clean": "node scripts/clean.mjs"
+    "clean": "node scripts/clean.mjs",
+    "test:pii": "node scripts/pii-check.mjs"
   },
   "dependencies": {
     "@ffmpeg/core": "^0.12.10",

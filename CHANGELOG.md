@@ -3,6 +3,21 @@
 All notable changes to Transmute are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## 1.4.7 — 2026-12-11
+
+### Changed
+
+- Replaced named-person records in test fixtures with neutral placeholders. The examples now
+  use generic labels instead of personal names, cities or postal codes.
+- Added a tracked-file PII scan to `npm run verify`, also available as `npm run test:pii`. It
+  rejects email addresses, home-directory paths, phone numbers, public IP addresses, mail
+  links, credentialed URLs, private keys, access tokens and non-noreply Git identities.
+
+### Verified
+
+- PII scan over every tracked file and commit/tag identity, 63 unit tests, production build,
+  full browser E2E, media smoke test, and live checks on both hosts.
+
 ## 1.4.6 — 2026-12-10
 
 ### Changed

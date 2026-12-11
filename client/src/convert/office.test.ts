@@ -80,7 +80,7 @@ describe('EPUB writer and reader', () => {
   it('builds a valid EPUB archive and reads it back', async () => {
     const blob = await buildEpub(
       '<h1>Chapter one</h1><p>Local-first &amp; private.</p>',
-      { title: 'A small book', author: 'Ada' },
+      { title: 'A small book', author: 'Example' },
     );
     expect(blob.type).toBe('application/epub+zip');
     const files = unzipSync(new Uint8Array(await blob.arrayBuffer()));
