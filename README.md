@@ -174,11 +174,12 @@ DOCX/EPUB writers. More detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) a
 
 ## Releases
 
-Current release: **v1.4.7** (11 December 2026)
+Current release: **v1.4.8** (12 December 2026)
 
 | Version | Date | Highlights |
 | --- | --- | --- |
-| **v1.4.7** | 2026-12-11 | Neutral test fixtures and a tracked-file PII scan in `npm run verify` |
+| **v1.4.8** | 2026-12-12 | Well-formed EPUB XHTML for non-breaking spaces and HTML void elements |
+| v1.4.7 | 2026-12-11 | Neutral test fixtures and a tracked-file PII scan in `npm run verify` |
 | v1.4.6 | 2026-12-10 | Offline reloads survive a cleared HTTP cache; keep the PDF while changing settings; unique batch names and better EPUB data URLs |
 | v1.4.5 | 2026-12-08 | Re-run a finished batch with changed options; reject empty YAML instead of writing invalid JSON |
 | v1.4.4 | 2026-12-07 | Reliable odd-sized video, GIF-to-video, CSV input delimiters and clearer PDF errors |

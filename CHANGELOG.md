@@ -3,6 +3,19 @@
 All notable changes to Transmute are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## 1.4.8 — 2026-12-12
+
+### Fixed
+
+- EPUB output is now well-formed XHTML when a document contains non-breaking spaces or HTML
+  void elements such as `<br>`, `<wbr>` or `<col>`. Previously the chapter file could be
+  rejected by strict EPUB readers and validators.
+
+### Verified
+
+- 64 unit tests, production build, full browser E2E, media smoke test, and live checks on
+  both hosts.
+
 ## 1.4.7 — 2026-12-11
 
 ### Changed

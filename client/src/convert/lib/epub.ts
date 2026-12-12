@@ -140,6 +140,17 @@ export interface EpubBuildOptions {
   filename?: string;
 }
 
+function xhtmlFromBody(doc: Document): string {
+  const body = doc.body;
+  if (!body) return '<p></p>';
+  const serializer = new XMLSerializer();
+  return Array.from(body.childNodes)
+    .map((node) => serializer.serializeToString(node))
+    .join('')
+    .replaceAll(' xmlns="http://www.w3.org/1999/xhtml"', '')
+    .replaceAll('&nbsp;', '&#160;');
+}
+
 export async function buildEpub(html: string, options: EpubBuildOptions = {}): Promise<Blob> {
   const doc = new DOMParser().parseFromString(html, 'text/html');
   doc.querySelectorAll('script, style, iframe, object, embed').forEach((node) => node.remove());
@@ -161,11 +172,7 @@ export async function buildEpub(html: string, options: EpubBuildOptions = {}): P
     img.setAttribute('src', name);
   });
 
-  const rawBody = doc.body?.innerHTML?.trim() || '<p></p>';
-  const xhtmlBody = rawBody
-    .replace(/<br\s*\/?>/gi, '<br/>')
-    .replace(/<hr\s*\/?>/gi, '<hr/>')
-    .replace(/<img([^>]*?)(?<!\/)>/gi, '<img$1/>');
+  const xhtmlBody = xhtmlFromBody(doc) || '<p></p>';
 
   const chapter = `<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE html>

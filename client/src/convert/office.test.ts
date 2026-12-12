@@ -9,6 +9,14 @@ function text(bytes: Uint8Array | undefined): string {
   return bytes ? new TextDecoder().decode(bytes) : '';
 }
 
+function xmlProblem(xml: string): string {
+  // happy-dom tries to fetch stylesheet links while parsing XML, so drop the
+  // already-validated chapter stylesheet before checking well-formedness.
+  const withoutStylesheet = xml.replace(/<link\b[^>]*>/gi, '');
+  const doc = new DOMParser().parseFromString(withoutStylesheet, 'application/xml');
+  return doc.querySelector('parsererror')?.textContent?.trim() || '';
+}
+
 describe('RTF reader', () => {
   it('keeps text, paragraphs, tabs, escapes and unicode', () => {
     const rtf = String.raw`{\rtf1\ansi\deff0 {\fonttbl {\f0 Times New Roman;}}\f0 Hello\par Second\line line\tab tabbed\par Escaped \{braces\} and backslash \\ and \'e9\par Unicode \u8212? dash}`;
@@ -94,6 +102,24 @@ describe('EPUB writer and reader', () => {
     expect(read.html).toContain('Chapter one');
     expect(read.html).toContain('Local-first');
     expect(read.notes.join(' ')).toMatch(/1 chapter/);
+  });
+
+  it('writes well-formed XHTML for non-breaking spaces and void elements', async () => {
+    const blob = await buildEpub(
+      '<p title="a > b">One&nbsp;two<br>three</p><p><wbr></p>' +
+        '<table><colgroup><col><col></colgroup><tr><td>A</td><td>B</td></tr></table>',
+      { title: 'Well-formed book' },
+    );
+    const files = unzipSync(new Uint8Array(await blob.arrayBuffer()));
+    const chapter = text(files['OEBPS/chapter.xhtml']);
+    expect(xmlProblem(chapter)).toBe('');
+    expect(chapter).toContain('One&#160;two');
+    expect(chapter).toContain('<br />');
+    expect(chapter).toContain('<wbr />');
+    expect(chapter).toContain('<col />');
+
+    const read = await readEpub(blob);
+    expect(read.html).toContain('One');
   });
 
   it('embeds charset and base64 SVG images with the right extension', async () => {
