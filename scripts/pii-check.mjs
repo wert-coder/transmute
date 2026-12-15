@@ -71,8 +71,10 @@ for (const file of files) {
   }
 }
 
-// Commits and tags are public forever. Only the GitHub noreply identity is
+// Commits and tags are public forever. Only GitHub noreply identities are
 // accepted, so a local personal email cannot leak through a future push.
+// GitHub uses noreply@github.com for pull-request merge commits.
+const GITHUB_NOREPLY = /^(?:noreply@github\.com|[^@\s]+@users\.noreply\.github\.com)$/i;
 const identities = new Set();
 for (const line of git(['log', '--all', '--format=%ae%n%ce']).split('\n')) {
   if (line.trim()) identities.add(line.trim());
@@ -82,7 +84,7 @@ for (const line of git(['for-each-ref', 'refs/tags', '--format=%(taggeremail)'])
   if (email) identities.add(email);
 }
 for (const email of identities) {
-  if (!/@users\.noreply\.github\.com$/i.test(email)) {
+  if (!GITHUB_NOREPLY.test(email)) {
     findings.set(`git history:0:non-noreply commit identity`, true);
   }
 }

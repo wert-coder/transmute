@@ -15,6 +15,12 @@ All notable changes to Transmute are documented here. This project follows
 - Dropping several PDFs on Split PDF or Rotate PDF now explains that those tools accept one
   file at a time.
 
+### Changed
+
+- The PII scan accepts GitHub's own noreply identity used for pull-request merge commits, so
+  the required repository check can pass without weakening the rule against personal email
+  addresses.
+
 ### Verified
 
 - 64 unit tests, production build, full browser E2E including a merge drop, media smoke
