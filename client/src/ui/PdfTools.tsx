@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type DragEvent } from 'react';
 import { friendlyError } from '../convert/errors';
 import { baseName, bytesToBlob, downloadBlob, formatBytes, zipBlob } from '../convert/lib/files';
 import { LIMITS, preflightMessage } from '../convert/limits';
@@ -14,6 +14,43 @@ function pdfProblem(file: File): string | null {
     return `${file.name} is not a PDF file.`;
   }
   return preflightMessage('pdf', file.size);
+}
+
+function hasFiles(event: DragEvent<HTMLElement>): boolean {
+  return Array.from(event.dataTransfer.types).includes('Files');
+}
+
+function dropHandlers(
+  setDragging: (dragging: boolean) => void,
+  onFiles: (files: FileList) => void,
+) {
+  return {
+    onDragEnter(event: DragEvent<HTMLElement>) {
+      if (!hasFiles(event)) return;
+      event.preventDefault();
+      setDragging(true);
+    },
+    onDragOver(event: DragEvent<HTMLElement>) {
+      if (!hasFiles(event)) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = 'copy';
+      setDragging(true);
+    },
+    onDragLeave(event: DragEvent<HTMLElement>) {
+      if (
+        event.relatedTarget instanceof Node &&
+        event.currentTarget.contains(event.relatedTarget)
+      ) {
+        return;
+      }
+      setDragging(false);
+    },
+    onDrop(event: DragEvent<HTMLElement>) {
+      event.preventDefault();
+      setDragging(false);
+      if (event.dataTransfer.files.length) onFiles(event.dataTransfer.files);
+    },
+  };
 }
 
 async function runTool(
@@ -74,17 +111,20 @@ export function PdfTools({
   const [mergeFiles, setMergeFiles] = useState<File[]>([]);
   const [mergeBusy, setMergeBusy] = useState(false);
   const [mergeError, setMergeError] = useState('');
+  const [mergeDragging, setMergeDragging] = useState(false);
 
   const [splitFile, setSplitFile] = useState<File | null>(null);
   const [splitRanges, setSplitRanges] = useState('1-');
   const [splitBusy, setSplitBusy] = useState(false);
   const [splitError, setSplitError] = useState('');
+  const [splitDragging, setSplitDragging] = useState(false);
 
   const [rotateFile, setRotateFile] = useState<File | null>(null);
   const [rotateAngle, setRotateAngle] = useState('90');
   const [rotatePages, setRotatePages] = useState('');
   const [rotateBusy, setRotateBusy] = useState(false);
   const [rotateError, setRotateError] = useState('');
+  const [rotateDragging, setRotateDragging] = useState(false);
 
   useEffect(() => {
     if (!focus) return;
@@ -108,7 +148,10 @@ export function PdfTools({
     let problem = '';
     for (const file of Array.from(files)) {
       const key = `${file.name}:${file.size}:${file.lastModified}`;
-      if (seen.has(key)) continue;
+      if (seen.has(key)) {
+        problem ||= `${file.name} is already in the merge list.`;
+        continue;
+      }
       if (count >= MAX_MERGE_FILES) {
         problem ||= `Up to ${MAX_MERGE_FILES} PDFs can be merged at once.`;
         continue;
@@ -141,6 +184,19 @@ export function PdfTools({
     const problem = pdfProblem(file);
     setError(problem ?? '');
     setFile(problem ? null : file);
+  };
+
+  const addSinglePdf = (
+    files: FileList,
+    tool: string,
+    setFile: (value: File | null) => void,
+    setError: (value: string) => void,
+  ) => {
+    if (files.length > 1) {
+      setError(`Drop one PDF at a time to ${tool}.`);
+      return;
+    }
+    chooseSinglePdf(files[0] ?? null, setFile, setError);
   };
 
   const merge = () =>
@@ -223,15 +279,17 @@ export function PdfTools({
           />
           <button
             type="button"
-            className="tool-drop"
+            className={`tool-drop${mergeDragging ? ' is-dragging' : ''}`}
             onClick={() => mergeInput.current?.click()}
             disabled={mergeBusy || mergeFiles.length >= MAX_MERGE_FILES}
+            data-drop-handled
+            {...dropHandlers(setMergeDragging, addMergeFiles)}
           >
             <Icon name="upload" size={18} />
             <span>
               {mergeFiles.length
                 ? 'Add more PDFs'
-                : 'Choose PDFs'}
+                : 'Choose or drop PDFs'}
             </span>
             <small>They stay in this tab.</small>
           </button>
@@ -298,12 +356,16 @@ export function PdfTools({
           />
           <button
             type="button"
-            className="tool-drop"
+            className={`tool-drop${splitDragging ? ' is-dragging' : ''}`}
             onClick={() => splitInput.current?.click()}
             disabled={splitBusy}
+            data-drop-handled
+            {...dropHandlers(setSplitDragging, (files) =>
+              addSinglePdf(files, 'Split PDF', setSplitFile, setSplitError),
+            )}
           >
             <Icon name="upload" size={18} />
-            <span>{splitFile ? 'Choose another PDF' : 'Choose a PDF'}</span>
+            <span>{splitFile ? 'Choose another PDF' : 'Choose or drop a PDF'}</span>
             <small>{splitFile ? formatBytes(splitFile.size) : 'One file at a time.'}</small>
           </button>
 
@@ -378,12 +440,16 @@ export function PdfTools({
           />
           <button
             type="button"
-            className="tool-drop"
+            className={`tool-drop${rotateDragging ? ' is-dragging' : ''}`}
             onClick={() => rotateInput.current?.click()}
             disabled={rotateBusy}
+            data-drop-handled
+            {...dropHandlers(setRotateDragging, (files) =>
+              addSinglePdf(files, 'Rotate PDF', setRotateFile, setRotateError),
+            )}
           >
             <Icon name="upload" size={18} />
-            <span>{rotateFile ? 'Choose another PDF' : 'Choose a PDF'}</span>
+            <span>{rotateFile ? 'Choose another PDF' : 'Choose or drop a PDF'}</span>
             <small>{rotateFile ? formatBytes(rotateFile.size) : 'One file at a time.'}</small>
           </button>
 
