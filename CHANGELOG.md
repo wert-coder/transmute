@@ -3,6 +3,23 @@
 All notable changes to Transmute are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## 1.4.9 — 2026-12-15
+
+### Fixed
+
+- The Merge PDFs, Split PDF and Rotate PDF upload areas now accept PDF files dropped
+  directly onto them. Previously a drop was handed to the general converter, which switched
+  pages instead of adding the file to the tool.
+- Adding a PDF that is already in the merge list now explains that it was skipped instead of
+  ignoring it silently.
+- Dropping several PDFs on Split PDF or Rotate PDF now explains that those tools accept one
+  file at a time.
+
+### Verified
+
+- 64 unit tests, production build, full browser E2E including a merge drop, media smoke
+  test, and live checks on both hosts.
+
 ## 1.4.8 — 2026-12-12
 
 ### Fixed

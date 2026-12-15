@@ -318,10 +318,29 @@ try {
   // PDF toolkit: merge, split and rotate in the browser.
   await page.getByRole('button', { name: 'PDF tools', exact: true }).click();
   await page.locator('#tools').waitFor();
-  await page.locator('#merge-pdf-input').setInputFiles([
-    { name: 'merge-a.pdf', mimeType: 'application/pdf', buffer: PDF_A },
-    { name: 'merge-b.pdf', mimeType: 'application/pdf', buffer: PDF_B },
-  ]);
+  await page.locator('#merge-pdf-input').setInputFiles({
+    name: 'merge-a.pdf',
+    mimeType: 'application/pdf',
+    buffer: PDF_A,
+  });
+  await page.waitForFunction(
+    () => document.querySelectorAll('#tool-merge .tool-file-chip').length === 1,
+  );
+  await page.evaluate((bytes) => {
+    const dataTransfer = new DataTransfer();
+    dataTransfer.items.add(
+      new File([new Uint8Array(bytes)], 'merge-b.pdf', { type: 'application/pdf' }),
+    );
+    const target = document.querySelector('#tool-merge .tool-drop');
+    if (!target) throw new Error('Merge drop target is missing');
+    for (const type of ['dragenter', 'dragover', 'drop']) {
+      target.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer }));
+    }
+  }, Array.from(PDF_B));
+  await page.waitForFunction(
+    () => document.querySelectorAll('#tool-merge .tool-file-chip').length === 2,
+  );
+  assert.match(await page.locator('h1').innerText(), /PDF tools/i);
   const mergeDownloadPromise = page.waitForEvent('download');
   await page.locator('#tools').getByRole('button', { name: /Merge 2 PDFs/ }).click();
   const mergeDownload = await mergeDownloadPromise;
